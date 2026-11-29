@@ -381,6 +381,39 @@ function getPoints(tier) {
 
 }
 
+/* =========================================
+   TIER MÉDIA DO JOGADOR (OVERALL)
+   Média apenas dos modos que possuem tier.
+   O resultado é convertido para a tier mais
+   próxima da tabela oficial de pontos.
+========================================= */
+function calcularTierMedia(modoTiers = {}) {
+    const tiersValidas = Object.values(modoTiers || {})
+        .map(normalizarTier)
+        .filter(tier => getPoints(tier) > 0);
+
+    if (!tiersValidas.length) return "";
+
+    const media = Math.ceil(
+        tiersValidas.reduce((soma, tier) => soma + getPoints(tier), 0) / tiersValidas.length
+    );
+
+    const tabela = [
+        ["splus", 1000], ["s", 900], ["sminus", 800],
+        ["aplus", 700], ["a", 600], ["aminus", 500],
+        ["bplus", 400], ["b", 300], ["bminus", 200],
+        ["cplus", 150], ["c", 100], ["cminus", 80],
+        ["dplus", 60], ["d", 40], ["dminus", 20]
+    ];
+
+    // Em caso de empate exato entre duas tiers, fica com a tier superior.
+    return tabela.reduce((melhor, atual) => {
+        const distanciaAtual = Math.abs(media - atual[1]);
+        const distanciaMelhor = Math.abs(media - melhor[1]);
+        return distanciaAtual < distanciaMelhor ? atual : melhor;
+    })[0];
+}
+
 
 /* =========================================
    PONTUAÇÃO GERAL
@@ -1443,6 +1476,7 @@ function calcularRanking(
     });
     ranking.forEach(player => {
         player.modoPosicoes = posicoesPorModo[normalizarNick(player.nome)] || {};
+        player.tierMedia = calcularTierMedia(player.modoTiers);
     });
 
     /*
@@ -1976,15 +2010,14 @@ function renderRankingList(
                     class="
                         ranking-tier
                         tier-${normalizarTier(
-                            player.tier ||
-                            player.tiers?.[0]
+                            filtroModo === "overall" ? player.tierMedia : player.tier
                         )}
                     "
+                    title="${filtroModo === "overall" ? "Tier média dos modos" : "Tier do modo"}"
                 >
 
                     ${formatTier(
-                        player.tier ||
-                        player.tiers?.[0]
+                        filtroModo === "overall" ? player.tierMedia : player.tier
                     )}
 
                 </div>
@@ -3408,15 +3441,27 @@ function abrirPlayerModal(
     }
 
 
-    const totalModos = Object.keys(player.modoTiers || {}).length;
-    const tiersContagem = Object.values(player.modoTiers || {}).reduce((acc, tier) => {
-        const chave = formatTier(tier);
-        acc[chave] = (acc[chave] || 0) + 1;
-        return acc;
-    }, {});
-    const resumoTiersHTML = Object.entries(tiersContagem)
-        .map(([tier, quantidade]) => `<span class="profile-tier-summary">${tier} <strong>×${quantidade}</strong></span>`)
-        .join("");
+    // O perfil sempre calcula a média usando todos os modos do jogador,
+    // mesmo quando o modal é aberto a partir de um ranking de modo específico.
+    const modoTiersPerfil = {};
+    if (bmcRankingPeriod === "alltime" && typeof bmcAllTimePublicList === "function") {
+        MODOS.forEach(modo => {
+            const listaHistorica = bmcAllTimePublicList(BMC_ALL_TIME_MODE_IDS[modo]) || [];
+            const registro = listaHistorica.find(item => normalizarNick(item.nick) === normalizarNick(player.nome));
+            if (registro) modoTiersPerfil[modo] = registro.tier;
+        });
+    } else {
+        players.forEach(registro => {
+            if (normalizarNick(registro.nome) !== normalizarNick(player.nome)) return;
+            if (!MODOS.includes(registro.modo) || !registro.tier) return;
+            if (!modoTiersPerfil[registro.modo]) modoTiersPerfil[registro.modo] = normalizarTier(registro.tier);
+        });
+    }
+    // Fallback para registros já agregados (por exemplo, listas históricas completas).
+    if (!Object.keys(modoTiersPerfil).length) Object.assign(modoTiersPerfil, player.modoTiers || {});
+    const tierMedia = calcularTierMedia(modoTiersPerfil);
+    const totalModosComTier = Object.values(modoTiersPerfil)
+        .filter(tier => getPoints(tier) > 0).length;
     const perfil = bmcRankedProfiles.find(item => String(item.id) === String(player.discordId || ""))?.data || {};
     const compsVencidas = Number(perfil.compsVencidas || 0);
     const compsPerdidas = Number(perfil.compsPerdidas || 0);
@@ -3482,42 +3527,15 @@ function abrirPlayerModal(
         </div>
 
 
-        <div
-            class="modal-player-score"
-        >
-
-            <span>
-
-                Pontuação
-
-            </span>
-
-
-            <strong>
-
-                ${Math.floor(
-                    player.score
-                )}
-
-                pts
-
-            </strong>
-
+        <div class="modal-player-score modal-player-average-tier">
+            <span>Tier Overall</span>
+            <strong class="ranking-tier tier-${normalizarTier(tierMedia)}">${tierMedia ? formatTier(tierMedia) : "Sem tier"}</strong>
+            <small>Média de ${totalModosComTier} ${totalModosComTier === 1 ? "modo" : "modos"} com tier</small>
         </div>
 
 
         ${posicaoHTML}
         ${posicaoGeralHTML}
-
-        <section class="profile-overview">
-            <div class="profile-overview-heading">
-                <h3>Resumo dos Tiers</h3>
-                <span>${totalModos} ${totalModos === 1 ? "modo" : "modos"}</span>
-            </div>
-            <div class="profile-tier-summary-list">
-                ${resumoTiersHTML || '<span class="profile-tier-summary">Sem tiers cadastradas</span>'}
-            </div>
-        </section>
 
         <section class="bmc-profile-stats">
             <h3>Histórico competitivo</h3>
@@ -4109,6 +4127,7 @@ function bmcBuildAllTimeRanking() {
             tiers: Object.values(j.modoTiers),
             modos: new Set(Object.keys(j.modoTiers)),
             modoTiers: j.modoTiers,
+            tierMedia: calcularTierMedia(j.modoTiers),
             pontos: j.pontos,
             score: calcularPontuacaoGeral(j.pontos),
             posicaoOverall: posOverall.has(normalizarNick(j.nome)) ? posOverall.get(normalizarNick(j.nome)) : null
