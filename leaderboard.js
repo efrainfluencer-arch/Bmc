@@ -1028,7 +1028,12 @@ function getCargoPrincipal(player) {
 }
 
 function getStatus(player) {
-    return player.status === "inactive" ? "inactive" : "active";
+    // Aceita os formatos usados por versões antigas do cadastro e pelo Firebase.
+    const raw = String(player?.status ?? "").trim().toLocaleLowerCase("pt-BR");
+    const ativo = player?.ativo;
+    if (ativo === false) return "inactive";
+    if (["inactive", "inativo", "inativa", "desativado", "desativada", "disabled", "false", "0"].includes(raw)) return "inactive";
+    return "active";
 }
 
 function formatDiscordTag(tag) {
@@ -1124,7 +1129,7 @@ function calcularRanking(
                 if (!existente) unicosModo.set(chave, { ...player, cargos: getPlayerCargos(player) });
                 else {
                     existente.cargos = [...new Set([...getPlayerCargos(existente), ...getPlayerCargos(player)])];
-                    if (player.status === "inactive") existente.status = "inactive";
+                    if (getStatus(player) === "inactive") existente.status = "inactive";
                     if (!existente.avatarUrl && player.avatarUrl) existente.avatarUrl = player.avatarUrl;
                 }
             });
@@ -1348,7 +1353,7 @@ function calcularRanking(
             }
 
             player.cargos = [...new Set([...(player.cargos || []), ...getPlayerCargos(p)])];
-            if (p.status === "inactive") player.status = "inactive";
+            if (getStatus(p) === "inactive") player.status = "inactive";
 
             if (
                 (!player.discordTag || player.discordTag === "none") &&
@@ -3171,14 +3176,13 @@ function prepararFiltrosExtras() {
         select.addEventListener("change", () => { filtroCargo = select.value; aplicarFiltros(); });
         wrap.append(label, select); row.appendChild(wrap);
     }
-    if (!document.getElementById("status-filter")) {
-        const wrap = document.createElement("div"); wrap.className = "filter-item";
-        const label = document.createElement("label"); label.htmlFor = "status-filter"; label.textContent = "Status";
-        const select = document.createElement("select"); select.id = "status-filter";
-        select.innerHTML = `<option value="active">Ativos</option><option value="inactive">Inativos</option><option value="todos">Todos</option>`;
-        select.value = filtroStatus;
-        select.addEventListener("change", () => { filtroStatus = select.value; aplicarFiltros(); });
-        wrap.append(label, select); row.appendChild(wrap);
+    const statusSelect = document.getElementById("status-filter");
+    if (statusSelect) {
+        statusSelect.value = filtroStatus;
+        statusSelect.addEventListener("change", () => {
+            filtroStatus = statusSelect.value || "active";
+            aplicarFiltros();
+        });
     }
 }
 
@@ -3715,8 +3719,11 @@ let bmcCurrentSeason = null;
 let bmcSeasonDataReady = false;
 let bmcRankedProfilesReady = false;
 let bmcRankingType = "tiers";
+let bmcRankingPeriod = "current";
 
 const rankingTypeFilter = document.getElementById("ranking-type-filter");
+const rankingPeriodFilter = document.getElementById("ranking-period-filter");
+const rankingPeriodWrap = document.getElementById("ranking-period-wrap");
 const seasonFilter = document.getElementById("season-filter");
 const seasonFilterWrap = document.getElementById("season-filter-wrap");
 const seasonStatus = document.getElementById("ranked-season-status");
@@ -4139,8 +4146,9 @@ function bmcRenderAllTime() {
 
 const bmcOriginalAplicarFiltros = aplicarFiltros;
 aplicarFiltros = function() {
-    if (rankingTypeFilter && rankingTypeFilter.value === "alltime") {
-        bmcRankingType = "alltime";
+    if (rankingTypeFilter && rankingTypeFilter.value === "tiers" && rankingPeriodFilter && rankingPeriodFilter.value === "alltime") {
+        bmcRankingType = "tiers";
+        bmcRankingPeriod = "alltime";
         if (eloScopeWrap) eloScopeWrap.hidden = true;
         if (seasonFilterWrap) seasonFilterWrap.hidden = true;
         bmcToggleTierOnlyFilters(true);
@@ -4157,6 +4165,8 @@ aplicarFiltros = function() {
         return;
     }
     bmcToggleTierOnlyFilters(false);
+    bmcRankingPeriod = rankingPeriodFilter?.value === "alltime" ? "alltime" : "current";
+    if (rankingPeriodWrap) rankingPeriodWrap.hidden = !!(rankingTypeFilter && rankingTypeFilter.value === "elo");
     if (rankingTypeFilter && rankingTypeFilter.value === "elo") {
         bmcRankingType = "elo";
         if (seasonFilterWrap) seasonFilterWrap.hidden = false;
@@ -4188,6 +4198,7 @@ aplicarFiltros = function() {
         return;
     }
     bmcRankingType = "tiers";
+    if (rankingPeriodWrap) rankingPeriodWrap.hidden = false;
     if (eloScopeWrap) eloScopeWrap.hidden = true;
     if (seasonFilterWrap) seasonFilterWrap.hidden = true;
     if (seasonStatus) seasonStatus.hidden = true;
@@ -4202,6 +4213,14 @@ if (rankingTypeFilter) {
     rankingTypeFilter.addEventListener("change", () => {
         bmcRankingType = rankingTypeFilter.value;
         bmcUpdateModeOptions();
+        if (rankingPeriodWrap) rankingPeriodWrap.hidden = rankingTypeFilter.value === "elo";
+        aplicarFiltros();
+    });
+}
+if (rankingPeriodFilter) {
+    rankingPeriodFilter.value = "current";
+    rankingPeriodFilter.addEventListener("change", () => {
+        bmcRankingPeriod = rankingPeriodFilter.value === "alltime" ? "alltime" : "current";
         aplicarFiltros();
     });
 }
@@ -4247,11 +4266,11 @@ onSnapshot(collection(db, "bmcAllTimeRankings"), snapshot => {
     bmcAllTimeDocs = {};
     snapshot.docs.forEach(item => { bmcAllTimeDocs[item.id] = item.data() || {}; });
     bmcAllTimeReady = true;
-    if (bmcRankingType === "alltime") aplicarFiltros();
+    if (bmcRankingType === "tiers" && rankingPeriodFilter?.value === "alltime") aplicarFiltros();
 }, error => {
     console.error("Erro ao carregar ALL TIME (verifique as regras de leitura de bmcAllTimeRankings):", error);
     bmcAllTimeReady = true;
-    if (bmcRankingType === "alltime") aplicarFiltros();
+    if (bmcRankingType === "tiers" && rankingPeriodFilter?.value === "alltime") aplicarFiltros();
 });
 
 onSnapshot(collection(db, "rankedSeasons"), snapshot => {
@@ -4289,3 +4308,12 @@ document.addEventListener("keydown", event => {
         }
     }
 });
+
+
+// Estado inicial explícito: abrir sempre em Tiers, período Atual e jogadores Ativos.
+if (rankingTypeFilter) rankingTypeFilter.value = "tiers";
+if (rankingPeriodFilter) rankingPeriodFilter.value = "current";
+if (rankingPeriodWrap) rankingPeriodWrap.hidden = false;
+const statusFilterInicial = document.getElementById("status-filter");
+if (statusFilterInicial) statusFilterInicial.value = "active";
+filtroStatus = "active";

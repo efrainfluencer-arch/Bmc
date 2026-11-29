@@ -166,6 +166,15 @@
 
     </div>
 
+    <div class="filter-item">
+        <label for="status-filter">Status</label>
+        <select id="status-filter">
+            <option value="active" selected>Ativos</option>
+            <option value="inactive">Inativos</option>
+            <option value="todos">Todos</option>
+        </select>
+    </div>
+
                 </div>
 
                 <div class="filters-row bmc-extra-filters">
@@ -174,6 +183,12 @@
                         <select id="ranking-type-filter">
                             <option value="tiers">Tiers</option>
                             <option value="elo">Elo Ranqueado</option>
+                        </select>
+                    </div>
+                    <div class="filter-item" id="ranking-period-wrap">
+                        <label for="ranking-period-filter">Período</label>
+                        <select id="ranking-period-filter">
+                            <option value="current" selected>Atual</option>
                             <option value="alltime">ALL TIME</option>
                         </select>
                     </div>
