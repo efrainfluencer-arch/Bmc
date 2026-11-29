@@ -63,9 +63,8 @@ let players = [];
 
 let filtroBusca = "";
 
-let filtroDispositivo = "mobile";
 let filtroCargo = "todos";
-let filtroStatus = "todos";
+let filtroStatus = "active"; // padrão: somente jogadores ativos
 
 let filtroModo = "overall";
 
@@ -97,7 +96,6 @@ const BONUS_POSICAO_TIER = {
 const MODOS = [
 
     "BedFight",
-    "Boxing",
     "Build UHC",
     "Mid Fight",
     "NodeBuff",
@@ -345,47 +343,34 @@ function normalizarTier(tier) {
 
 
 /* =========================================
-   SISTEMA DE PONTOS
-   SISTEMA ORIGINAL EQUILIBRADO
+   SISTEMA DE PONTOS (NOVO)
+   Tabela oficial por tier. Sem bônus,
+   sem multiplicadores.
 ========================================= */
 
 function getPoints(tier) {
 
     const map = {
 
-        /* S */
+        splus: 1000,
+        s: 900,
+        sminus: 800,
 
-        splus: 40,
-        s: 36,
-        sminus: 32,
+        aplus: 700,
+        a: 600,
+        aminus: 500,
 
+        bplus: 400,
+        b: 300,
+        bminus: 200,
 
-        /* A */
+        cplus: 150,
+        c: 100,
+        cminus: 80,
 
-        aplus: 26,
-        a: 23,
-        aminus: 20,
-
-
-        /* B */
-
-        bplus: 14,
-        b: 11,
-        bminus: 9,
-
-
-        /* C */
-
-        cplus: 6,
-        c: 4,
-        cminus: 3,
-
-
-        /* D */
-
-        dplus: 2,
-        d: 1,
-        dminus: 0
+        dplus: 60,
+        d: 40,
+        dminus: 20
 
     };
 
@@ -398,8 +383,27 @@ function getPoints(tier) {
 
 
 /* =========================================
+   PONTUAÇÃO GERAL
+   Math.ceil(soma dos pontos dos modos / 7)
+   Sempre divide por 7; modo sem tier vale 0.
+========================================= */
+
+const TOTAL_MODOS_PONTUACAO = 7;
+
+function calcularPontuacaoGeral(somaPontos) {
+
+    return Math.ceil(
+        (Number(somaPontos) || 0) /
+        TOTAL_MODOS_PONTUACAO
+    );
+
+}
+
+
+/* =========================================
    BÔNUS DE ESPECIALISTA
-   SOMENTE GLOBAL
+   LEGADO — NÃO É MAIS USADO NA PONTUAÇÃO
+   (mantido apenas como referência histórica)
 ========================================= */
 
 function getEspecialistaBonus(
@@ -470,7 +474,7 @@ function getEspecialistaBonus(
 
 /* =========================================
    PENALIDADE POR MUITOS MODOS
-   SOMENTE GLOBAL
+   LEGADO — NÃO É MAIS USADO NA PONTUAÇÃO
 ========================================= */
 
 function getDiminishingMultiplier(
@@ -1113,7 +1117,7 @@ function calcularRanking(
     ) {
 
         const unicosModo = new Map();
-        lista.filter(player => player.nome && player.modo && player.tier)
+        lista.filter(player => player.nome && player.modo && player.tier && MODOS.includes(player.modo))
             .forEach(player => {
                 const chave = normalizarNick(player.nome);
                 const existente = unicosModo.get(chave);
@@ -1257,9 +1261,7 @@ function calcularRanking(
         rankingModo.forEach(
             (player, index) => {
 
-                player.score =
-                    getPoints(player.tier) +
-                    (player.bonusPosicao || 0);
+                player.score = getPoints(player.tier); // sem bônus de posição
 
                 // Posição real no ranking do modo, atravessando todas as tiers.
                 player.posicaoModo = index + 1;
@@ -1283,9 +1285,7 @@ function calcularRanking(
         p => {
 
             if (
-                !p.nome ||
-                !p.modo ||
-                !p.tier
+                !p.nome || !p.modo || !p.tier || !MODOS.includes(p.modo)
             ) {
 
                 return;
@@ -1458,28 +1458,7 @@ function calcularRanking(
     ranking.forEach(
         player => {
 
-            const bonusEspecialista =
-                getEspecialistaBonus(
-                    player.tiers
-                );
-
-
-            const multiplier =
-                getDiminishingMultiplier(
-                    player.modos.size
-                );
-
-
-            player.score =
-
-                (
-                    player.pontos +
-                    bonusEspecialista
-                )
-
-                *
-
-                multiplier;
+            player.score = calcularPontuacaoGeral(player.pontos);
 
         }
     );
@@ -1612,18 +1591,16 @@ function aplicarFiltros() {
     }
 
 
-/*
-       DISPOSITIVO
-    */
 
-    filtrados = filtrados.filter(player => player.dispositivo === filtroDispositivo);
 
     if (filtroCargo !== "todos") {
         filtrados = filtrados.filter(player => getPlayerCargos(player).includes(filtroCargo));
     }
 
     if (filtroStatus !== "todos") {
-        filtrados = filtrados.filter(player => getStatus(player) === filtroStatus);
+        // O status é do jogador: se qualquer registro dele estiver inativo, ele é inativo.
+        const nicksInativos = new Set(players.filter(p => getStatus(p) === "inactive").map(p => normalizarNick(p.nome)));
+        filtrados = filtrados.filter(player => (nicksInativos.has(normalizarNick(player.nome)) ? "inactive" : "active") === filtroStatus);
     }
 
 
@@ -1733,21 +1710,6 @@ function renderTop3(
                 );
 
 
-            const icon =
-
-                player.dispositivo ===
-                "mobile"
-
-                    ? "📱"
-
-                    : player.dispositivo ===
-                      "pc"
-
-                    ? "⌨️"
-
-                    : "🎮";
-
-
             container.innerHTML += `
 
                 <div
@@ -1780,13 +1742,6 @@ function renderTop3(
                         ${player.nome}
 
                     </h2>
-
-
-                    <p>
-
-                        ${icon}
-
-                    </p>
 
 
                     <span>
@@ -1844,21 +1799,6 @@ function renderRankingList(
                     player,
                     100
                 );
-
-
-            const icon =
-
-                player.dispositivo ===
-                "mobile"
-
-                    ? '<i class="ri-smartphone-line"></i>'
-
-                    : player.dispositivo ===
-                      "pc"
-
-                    ? '<i class="ri-keyboard-line"></i>'
-
-                    : '<i class="ri-gamepad-line"></i>';
 
 
             const card =
@@ -1952,10 +1892,7 @@ function renderRankingList(
             let bonusHTML = "";
 
 
-            if (
-                filtroModo !== "overall" &&
-                player.bonusPosicao > 0
-            ) {
+            if (false) { // bônus de posição removido da pontuação
 
                 bonusHTML = `
 
@@ -2003,18 +1940,6 @@ function renderRankingList(
 
                     </div>
 
-
-                    <div class="ranking-device">
-
-                        ${icon}
-
-                        <span>
-
-                            ${player.dispositivo}
-
-                        </span>
-
-                    </div>
 
                     <div class="leaderboard-player-meta">
                         <span class="leaderboard-status ${getStatus(player)}">
@@ -2195,9 +2120,7 @@ async function editarPosicaoOverall(id) {
     players.forEach(p => {
 
         if (
-            !p.nome ||
-            !p.modo ||
-            !p.tier
+            !p.nome || !p.modo || !p.tier || !MODOS.includes(p.modo)
         ) {
 
             return;
@@ -2302,25 +2225,7 @@ async function editarPosicaoOverall(id) {
     ranking.forEach(
         jogador => {
 
-            const bonusEspecialista =
-                getEspecialistaBonus(
-                    jogador.tiers
-                );
-
-
-            const multiplier =
-                getDiminishingMultiplier(
-                    jogador.modos.size
-                );
-
-
-            jogador.score =
-                (
-                    jogador.pontos +
-                    bonusEspecialista
-                )
-                *
-                multiplier;
+            jogador.score = calcularPontuacaoGeral(jogador.pontos);
 
         }
     );
@@ -3215,34 +3120,6 @@ if (
 }
 
 
-/* =========================================
-   FILTRO DE DISPOSITIVO
-========================================= */
-
-const deviceFilter =
-    document.getElementById(
-        "device-filter"
-    );
-
-
-if (
-    deviceFilter
-) {
-
-    deviceFilter.addEventListener(
-        "change",
-        () => {
-
-            filtroDispositivo =
-                deviceFilter.value;
-
-
-            aplicarFiltros();
-
-        }
-    );
-
-}
 
 
 /* =========================================
@@ -3280,13 +3157,6 @@ if (
 ========================================= */
 
 function prepararFiltrosExtras() {
-    const device = document.getElementById("device-filter");
-    if (device) {
-        [...device.options].forEach(option => { if (option.value === "todos") option.remove(); });
-        if (!device.querySelector(`option[value="${filtroDispositivo}"]`)) filtroDispositivo = device.options[0]?.value || "mobile";
-        device.value = filtroDispositivo;
-    }
-
     const row = document.querySelector(".filters-row");
     if (!row) return;
     const cargos = [
@@ -3305,7 +3175,8 @@ function prepararFiltrosExtras() {
         const wrap = document.createElement("div"); wrap.className = "filter-item";
         const label = document.createElement("label"); label.htmlFor = "status-filter"; label.textContent = "Status";
         const select = document.createElement("select"); select.id = "status-filter";
-        select.innerHTML = `<option value="todos">Todos os status</option><option value="active">Ativo</option><option value="inactive">Inativo</option>`;
+        select.innerHTML = `<option value="active">Ativos</option><option value="inactive">Inativos</option><option value="todos">Todos</option>`;
+        select.value = filtroStatus;
         select.addEventListener("change", () => { filtroStatus = select.value; aplicarFiltros(); });
         wrap.append(label, select); row.appendChild(wrap);
     }
@@ -3317,6 +3188,33 @@ prepararFiltrosExtras();
    ESTATÍSTICAS
 ========================================= */
 
+// Cartões "Ativos" / "Inativos": contagem de jogadores únicos (independe dos filtros da tela).
+function atualizarStatusStats() {
+
+    const ativosEl = document.getElementById("active-count");
+    const inativosEl = document.getElementById("inactive-count");
+
+    const jogadores = new Map();
+
+    players.forEach(p => {
+
+        if (!p.nome || !p.modo || !p.tier || !MODOS.includes(p.modo)) return;
+
+        const chave = normalizarNick(p.nome);
+        const inativo = getStatus(p) === "inactive";
+
+        jogadores.set(chave, (jogadores.get(chave) || false) || inativo);
+
+    });
+
+    let inativos = 0;
+    jogadores.forEach(inativo => { if (inativo) inativos++; });
+
+    if (ativosEl) ativosEl.textContent = jogadores.size - inativos;
+    if (inativosEl) inativosEl.textContent = inativos;
+
+}
+
 function atualizarStats(
     ranking
 ) {
@@ -3324,24 +3222,6 @@ function atualizarStats(
     const totalPlayers =
         document.getElementById(
             "total-players"
-        );
-
-
-    const mobileCount =
-        document.getElementById(
-            "mobile-count"
-        );
-
-
-    const pcCount =
-        document.getElementById(
-            "pc-count"
-        );
-
-
-    const controllerCount =
-        document.getElementById(
-            "controller-count"
         );
 
 
@@ -3367,67 +3247,7 @@ function atualizarStats(
     }
 
 
-    /*
-       MOBILE
-    */
-
-    if (
-        mobileCount
-    ) {
-
-        mobileCount.textContent =
-
-            ranking.filter(
-                player =>
-
-                    player.dispositivo ===
-                    "mobile"
-
-            ).length;
-
-    }
-
-
-    /*
-       PC
-    */
-
-    if (
-        pcCount
-    ) {
-
-        pcCount.textContent =
-
-            ranking.filter(
-                player =>
-
-                    player.dispositivo ===
-                    "pc"
-
-            ).length;
-
-    }
-
-
-    /*
-       CONTROLLER
-    */
-
-    if (
-        controllerCount
-    ) {
-
-        controllerCount.textContent =
-
-            ranking.filter(
-                player =>
-
-                    player.dispositivo ===
-                    "controller"
-
-            ).length;
-
-    }
+    atualizarStatusStats();
 
 }
 
@@ -3474,21 +3294,6 @@ function abrirPlayerModal(
     /*
        Ícone
     */
-
-    const deviceIcon =
-
-        player.dispositivo ===
-        "mobile"
-
-            ? '<i class="ri-smartphone-line"></i>'
-
-            : player.dispositivo ===
-              "pc"
-
-            ? '<i class="ri-keyboard-line"></i>'
-
-            : '<i class="ri-gamepad-line"></i>';
-
 
     /*
        Tiers por modo
@@ -3660,20 +3465,6 @@ function abrirPlayerModal(
 
                 </h2>
 
-
-                <div
-                    class="modal-player-device"
-                >
-
-                    ${deviceIcon}
-
-                    <span>
-
-                        ${player.dispositivo}
-
-                    </span>
-
-                </div>
 
                 <div class="leaderboard-player-meta">
                     <span class="leaderboard-status ${getStatus(player)}">
@@ -3899,7 +3690,7 @@ const BMC_RANKED_MODES = {
     builduhc: "Build UHC",
     nodebuff: "NodeBuff"
 };
-const BMC_TIER_MODE_OPTIONS = ["BedFight", "Boxing", "Build UHC", "Mid Fight", "NodeBuff", "SkyWars", "Sumo", "Survival Games"];
+const BMC_TIER_MODE_OPTIONS = ["BedFight", "Build UHC", "Mid Fight", "NodeBuff", "SkyWars", "Sumo", "Survival Games"];
 const BMC_DIVISIONS = [
     { name: "Bronze IV", min: 0 }, { name: "Bronze III", min: 800 },
     { name: "Bronze II", min: 900 }, { name: "Bronze I", min: 1000 },
@@ -4010,7 +3801,6 @@ function bmcBuildEloRanking() {
     if (!season) return [];
     const modeSelect = document.getElementById("mode-filter");
     const selectedMode = modeSelect?.value || "overall";
-    const selectedDevice = document.getElementById("device-filter")?.value || filtroDispositivo;
     const result = [];
 
     bmcRankedProfiles.forEach(profileDoc => {
@@ -4018,7 +3808,6 @@ function bmcBuildEloRanking() {
         const nick = String(profile.nick || profile.minecraftNick || "").trim();
         if (!nick) return;
         const device = bmcDevice(profile);
-        if (selectedDevice !== "todos" && device !== selectedDevice) return;
         if (filtroBusca && !nick.toLowerCase().includes(filtroBusca.toLowerCase())) return;
 
         const relevantModes = selectedMode === "overall" ? Object.keys(BMC_RANKED_MODES) : [selectedMode];
@@ -4123,11 +3912,10 @@ function bmcRenderEloRanking(ranking) {
     if (!topContainer || !listContainer) return;
     topContainer.innerHTML = "";
     listContainer.innerHTML = "";
-    const deviceIcon = device => device === "pc" ? '<i class="ri-keyboard-line"></i>' : device === "controller" ? '<i class="ri-gamepad-line"></i>' : '<i class="ri-smartphone-line"></i>';
     ranking.slice(0, 3).forEach((player, index) => {
         const card = document.createElement("div");
         card.className = `top-card place-${index + 1}`;
-        card.innerHTML = `<div class="top-medal">#${index + 1}</div><img src="${getPlayerAvatar({ nome: player.nome }, 120)}" class="top-avatar" alt="${player.nome}"><h2>${player.nome}</h2><p>${deviceIcon(player.dispositivo)}</p><span>${player.elo} Elo · ${player.division}</span>`;
+        card.innerHTML = `<div class="top-medal">#${index + 1}</div><img src="${getPlayerAvatar({ nome: player.nome }, 120)}" class="top-avatar" alt="${player.nome}"><h2>${player.nome}</h2><span>${player.elo} Elo · ${player.division}</span>`;
         card.classList.add("ranked-player-clickable", `division-${bmcDivisionClass(player.division)}`);
         card.tabIndex = 0;
         card.setAttribute("role", "button");
@@ -4147,7 +3935,7 @@ function bmcRenderEloRanking(ranking) {
         card.setAttribute("role", "button");
         card.setAttribute("aria-label", `Ver perfil Ranked de ${player.nome}`);
         const modeDetails = Object.entries(player.modeScores).map(([mode, elo]) => `<span class="ranked-mode-chip">${BMC_RANKED_MODES[mode]}: ${elo}</span>`).join("");
-        card.innerHTML = `<div class="ranking-position">#${index + 1}</div><img src="${getPlayerAvatar({ nome: player.nome }, 100)}" class="ranking-avatar" alt="${player.nome}"><div class="ranking-info"><div class="ranking-name">${player.nome}</div><div class="ranking-device">${deviceIcon(player.dispositivo)}<span>${player.dispositivo === "pc" ? "Keyboard & Mouse" : player.dispositivo === "controller" ? "Controller" : "Mobile"}</span></div><div class="ranking-modes">${player.division}</div><div class="ranked-mode-scores">${modeDetails}</div></div><div class="ranking-tier ranked-division">${player.division}</div><div class="ranking-points">${player.elo}<br><small>Elo</small></div>`;
+        card.innerHTML = `<div class="ranking-position">#${index + 1}</div><img src="${getPlayerAvatar({ nome: player.nome }, 100)}" class="ranking-avatar" alt="${player.nome}"><div class="ranking-info"><div class="ranking-name">${player.nome}</div><div class="ranking-modes">${player.division}</div><div class="ranked-mode-scores">${modeDetails}</div></div><div class="ranking-tier ranked-division">${player.division}</div><div class="ranking-points">${player.elo}<br><small>Elo</small></div>`;
         const avatar = card.querySelector("img");
         avatar.addEventListener("error", () => { avatar.onerror = null; avatar.src = `https://minotar.net/avatar/${encodeURIComponent(player.nome)}/100`; });
         card.addEventListener("click", () => bmcOpenRankedPlayer(player));
@@ -4167,7 +3955,6 @@ function bmcOpenRankedPlayer(player) {
     const profile = player.rankedProfile || {};
     const season = player.rankedSeason || bmcCurrentSeason || {};
     const avatar = getPlayerAvatar({ nome: player.nome }, 150);
-    const deviceLabel = player.dispositivo === "pc" ? "Keyboard & Mouse" : player.dispositivo === "controller" ? "Controller" : "Mobile";
     const formatNames = { 1: "1v1", 2: "2v2", 3: "3v3" };
     const modeSections = Object.entries(BMC_RANKED_MODES).map(([mode, label]) => {
         const formats = [1, 2, 3].map(format => {
@@ -4188,7 +3975,7 @@ function bmcOpenRankedPlayer(player) {
         </section>`;
     }).join("");
     body.innerHTML = `<div class="ranked-profile-modal division-${bmcDivisionClass(player.division)}">
-        <div class="ranked-profile-header"><img class="modal-player-avatar" src="${avatar}" alt="Skin de ${player.nome}"><div class="ranked-profile-title"><span class="ranked-profile-eyebrow">BMC RANKED · ${bmcSeasonLabel(season)}</span><h2>${player.nome}</h2><span class="ranked-device-label">${deviceLabel}</span></div></div>
+        <div class="ranked-profile-header"><img class="modal-player-avatar" src="${avatar}" alt="Skin de ${player.nome}"><div class="ranked-profile-title"><span class="ranked-profile-eyebrow">BMC RANKED · ${bmcSeasonLabel(season)}</span><h2>${player.nome}</h2></div></div>
         <div class="ranked-profile-overall"><span>Elo geral</span><strong>${player.elo}</strong><span class="ranked-division-badge division-${bmcDivisionClass(player.division)}">${player.division}</span></div>
         <div class="ranked-profile-modes"><h3>Desempenho por modo</h3>${modeSections}</div>
         <p class="ranked-profile-footnote">Os valores mostram o Elo salvo em cada formato nesta temporada.</p>
@@ -4201,13 +3988,8 @@ function bmcOpenRankedPlayer(player) {
 
 function bmcRenderEloStats(ranking) {
     const total = document.getElementById("total-players");
-    const mobile = document.getElementById("mobile-count");
-    const pc = document.getElementById("pc-count");
-    const controller = document.getElementById("controller-count");
     if (total) total.textContent = ranking.length;
-    if (mobile) mobile.textContent = ranking.filter(p => p.dispositivo === "mobile").length;
-    if (pc) pc.textContent = ranking.filter(p => p.dispositivo === "pc").length;
-    if (controller) controller.textContent = ranking.filter(p => p.dispositivo === "controller").length;
+    atualizarStatusStats();
 }
 
 function bmcUpdateModeOptions() {
@@ -4225,8 +4007,156 @@ function bmcUpdateModeOptions() {
     }
 }
 
+
+/* =====================================================
+   ALL TIME — ranking histórico da BMC
+   Lê as listas publicadas pela staff no bot
+   (coleção bmcAllTimeRankings). É independente das
+   temporadas Ranked e do ranking atual.
+   Pontuação: mesma fórmula nova (Math.ceil(soma / 7)).
+   Máximo de 15 jogadores por lista.
+===================================================== */
+const BMC_ALL_TIME_MAX = 15;
+const BMC_ALL_TIME_MODE_IDS = {
+    "BedFight": "bedfight",
+    "Build UHC": "buildUhc",
+    "Mid Fight": "midFight",
+    "NodeBuff": "nodebuff",
+    "SkyWars": "skywars",
+    "Sumo": "sumo",
+    "Survival Games": "survivalGames"
+};
+let bmcAllTimeDocs = {};
+let bmcAllTimeReady = false;
+
+// Somente listas finalizadas (publicadas) aparecem. Rascunhos (draftPlayers) nunca são lidos.
+function bmcAllTimePublicList(docId) {
+    const data = bmcAllTimeDocs[docId];
+    if (!data || data.finalized !== true || !Array.isArray(data.players)) return null;
+    return data.players
+        .map(p => ({ nick: String(p?.nick || "").trim(), tier: normalizarTier(p?.tier), position: Number(p?.position) }))
+        .filter(p => p.nick && ORDEM_TIER[p.tier] !== undefined)
+        .sort((a, b) =>
+            (Number.isFinite(a.position) ? a.position : 999999) - (Number.isFinite(b.position) ? b.position : 999999) ||
+            a.nick.localeCompare(b.nick, "pt-BR"));
+}
+
+function bmcBuildAllTimeRanking() {
+    const busca = normalizarNick(filtroBusca);
+    const combina = nick => !busca || normalizarNick(nick).includes(busca);
+    const base = (nick, extra) => ({
+        id: `alltime-${normalizarNick(nick)}`,
+        nome: nick,
+        cargos: [],
+        dispositivo: "mobile",
+        avatarUrl: "",
+        status: "active",
+        posicoes: {},
+        modoPosicoes: {},
+        ...extra
+    });
+
+    // Lista de um modo: posição definida manualmente pela staff.
+    if (filtroModo !== "overall") {
+        const lista = bmcAllTimePublicList(BMC_ALL_TIME_MODE_IDS[filtroModo]);
+        if (!lista) return { ranking: [], published: false };
+        const ranking = lista
+            .filter(p => combina(p.nick))
+            .slice(0, BMC_ALL_TIME_MAX)
+            .map((p, i) => base(p.nick, {
+                tier: p.tier,
+                tiers: [p.tier],
+                modos: new Set([filtroModo]),
+                modoTiers: { [filtroModo]: p.tier },
+                score: getPoints(p.tier),
+                posicaoModo: i + 1
+            }));
+        return { ranking, published: true };
+    }
+
+    // Geral: soma dos pontos dos tiers históricos nos 7 modos / 7 (arredondado para cima).
+    const mapa = new Map();
+    let publicadas = 0;
+    MODOS.forEach(modo => {
+        const lista = bmcAllTimePublicList(BMC_ALL_TIME_MODE_IDS[modo]);
+        if (!lista) return;
+        publicadas++;
+        lista.forEach(p => {
+            const chave = normalizarNick(p.nick);
+            if (!mapa.has(chave)) mapa.set(chave, { nome: p.nick, modoTiers: {}, pontos: 0 });
+            const jogador = mapa.get(chave);
+            if (jogador.modoTiers[modo]) return;
+            jogador.modoTiers[modo] = p.tier;
+            jogador.pontos += getPoints(p.tier);
+        });
+    });
+    if (!publicadas) return { ranking: [], published: false };
+
+    // Desempate: posição na lista Overall publicada pela staff (se existir).
+    const overall = bmcAllTimePublicList("overall") || [];
+    const posOverall = new Map(overall.map((p, i) => [normalizarNick(p.nick), Number.isFinite(p.position) ? p.position : i + 1]));
+
+    const ranking = [...mapa.values()]
+        .filter(j => combina(j.nome))
+        .map(j => base(j.nome, {
+            tiers: Object.values(j.modoTiers),
+            modos: new Set(Object.keys(j.modoTiers)),
+            modoTiers: j.modoTiers,
+            pontos: j.pontos,
+            score: calcularPontuacaoGeral(j.pontos),
+            posicaoOverall: posOverall.has(normalizarNick(j.nome)) ? posOverall.get(normalizarNick(j.nome)) : null
+        }))
+        .sort((a, b) =>
+            b.score - a.score ||
+            (a.posicaoOverall ?? 999999) - (b.posicaoOverall ?? 999999) ||
+            b.modos.size - a.modos.size ||
+            a.nome.localeCompare(b.nome, "pt-BR"))
+        .slice(0, BMC_ALL_TIME_MAX);
+    return { ranking, published: true };
+}
+
+function bmcToggleTierOnlyFilters(hidden) {
+    ["status-filter", "cargo-filter"].forEach(id => {
+        const wrap = document.getElementById(id)?.closest(".filter-item");
+        if (wrap) wrap.style.display = hidden ? "none" : "";
+    });
+}
+
+function bmcRenderAllTime() {
+    const { ranking, published } = bmcBuildAllTimeRanking();
+    atualizarStats(ranking);
+    renderTop3(ranking);
+    renderRankingList(ranking);
+    const list = document.getElementById("leaderboard-list");
+    if (list && !ranking.length) {
+        list.innerHTML = `<p class="no-players">${published ? "Nenhum jogador encontrado." : "A lista ALL TIME deste modo ainda não foi publicada."}</p>`;
+    }
+    if (seasonStatus) {
+        seasonStatus.hidden = false;
+        seasonStatus.innerHTML = `<strong>ALL TIME</strong><span>Ranking histórico da BMC • até ${BMC_ALL_TIME_MAX} jogadores</span><span>Não depende da temporada atual</span>`;
+    }
+}
+
 const bmcOriginalAplicarFiltros = aplicarFiltros;
 aplicarFiltros = function() {
+    if (rankingTypeFilter && rankingTypeFilter.value === "alltime") {
+        bmcRankingType = "alltime";
+        if (eloScopeWrap) eloScopeWrap.hidden = true;
+        if (seasonFilterWrap) seasonFilterWrap.hidden = true;
+        bmcToggleTierOnlyFilters(true);
+        const title = document.querySelector(".top-three .section-title");
+        if (title) title.textContent = "Top 3 ALL TIME";
+        const listTitle = document.querySelector(".players-list .section-title");
+        if (listTitle) listTitle.textContent = "Ranking ALL TIME";
+        if (!bmcAllTimeReady) {
+            const list = document.getElementById("leaderboard-list");
+            if (list) list.innerHTML = '<p class="no-players">Carregando ranking ALL TIME...</p>';
+            return;
+        }
+        bmcRenderAllTime();
+        return;
+    }
+    bmcToggleTierOnlyFilters(false);
     if (rankingTypeFilter && rankingTypeFilter.value === "elo") {
         bmcRankingType = "elo";
         if (seasonFilterWrap) seasonFilterWrap.hidden = false;
@@ -4310,6 +4240,18 @@ onSnapshot(collection(db, "clans"), snapshot => {
 }, error => {
     console.error("Erro ao carregar Clãs:", error);
     bmcClanRecordsReady = true;
+});
+
+// ALL TIME: listas históricas publicadas pelo bot. Exige leitura pública em bmcAllTimeRankings nas regras do Firestore.
+onSnapshot(collection(db, "bmcAllTimeRankings"), snapshot => {
+    bmcAllTimeDocs = {};
+    snapshot.docs.forEach(item => { bmcAllTimeDocs[item.id] = item.data() || {}; });
+    bmcAllTimeReady = true;
+    if (bmcRankingType === "alltime") aplicarFiltros();
+}, error => {
+    console.error("Erro ao carregar ALL TIME (verifique as regras de leitura de bmcAllTimeRankings):", error);
+    bmcAllTimeReady = true;
+    if (bmcRankingType === "alltime") aplicarFiltros();
 });
 
 onSnapshot(collection(db, "rankedSeasons"), snapshot => {

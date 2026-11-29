@@ -109,23 +109,17 @@
             </div>
 
             <div class="stat-card">
-                <h2>8</h2>
+                <h2>7</h2>
                 <span>Modos</span>
             </div>
 
             <div class="stat-card">
-                <h2 id="mobile-count">0</h2>
-                <span>Celular</span>
+                <h2 id="active-count">0</h2>
+                <span>Ativos</span>
             </div>
-
             <div class="stat-card">
-                <h2 id="pc-count">0</h2>
-                <span>Teclado</span>
-            </div>
-
-            <div class="stat-card">
-                <h2 id="controller-count">0</h2>
-                <span>Controle</span>
+                <h2 id="inactive-count">0</h2>
+                <span>Inativos</span>
             </div>
 
         </div>
@@ -154,21 +148,6 @@
 
     <div class="filter-item">
 
-        <label>Dispositivo</label>
-
-        <select id="device-filter">
-
-            <option value="todos">Todos os dispositivos</option>
-            <option value="mobile">Celular</option>
-            <option value="pc">Teclado e Mouse</option>
-            <option value="controller">Controle</option>
-
-        </select>
-
-    </div>
-
-    <div class="filter-item">
-
         <label>Modo</label>
 
         <select id="mode-filter">
@@ -176,7 +155,6 @@
             <option value="overall">Geral</option>
 
             <option value="BedFight">BedFight</option>
-            <option value="Boxing">Boxing</option>
             <option value="Build UHC">Build UHC</option>
             <option value="Mid Fight">Mid Fight</option>
             <option value="NodeBuff">NodeBuff</option>
@@ -196,6 +174,7 @@
                         <select id="ranking-type-filter">
                             <option value="tiers">Tiers</option>
                             <option value="elo">Elo Ranqueado</option>
+                            <option value="alltime">ALL TIME</option>
                         </select>
                     </div>
                     <div class="filter-item" id="elo-scope-wrap" hidden>
