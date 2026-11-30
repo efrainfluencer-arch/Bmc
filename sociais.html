@@ -445,30 +445,119 @@ function socialDevice(value) {
     const devices = { mobile: "Mobile", pc: "PC / Teclado e mouse", controller: "Controle" };
     return devices[String(value || "").toLowerCase()] || "Dispositivo não informado";
 }
+function normalizarNickTester(value) {
+    return String(value ?? "").normalize("NFKC").trim().toLocaleLowerCase("pt-BR");
+}
+
+function socialModes(player) {
+    const values = [];
+    if (Array.isArray(player.modos)) values.push(...player.modos);
+    else if (typeof player.modos === "string") values.push(...player.modos.split(/[;,|]/));
+    if (player.modo) values.push(player.modo);
+    if (player.mode) values.push(player.mode);
+
+    const unique = new Map();
+    values.forEach(value => {
+        const mode = String(value ?? "").trim();
+        const key = mode.normalize("NFKC").toLocaleLowerCase("pt-BR");
+        if (mode && !unique.has(key)) unique.set(key, mode);
+    });
+    return [...unique.values()];
+}
+
+function agruparSocialTesters(records) {
+    const grouped = new Map();
+
+    records
+        .filter(player => player.status !== "inactive" && socialRoles(player).includes("tester"))
+        .forEach(player => {
+            const nick = String(player.nome || "Player").trim() || "Player";
+            const key = normalizarNickTester(nick);
+            if (!grouped.has(key)) {
+                grouped.set(key, {
+                    nome: nick,
+                    roles: new Set(),
+                    devices: new Map(),
+                    modes: new Map(),
+                    avatarUrl: ""
+                });
+            }
+
+            const tester = grouped.get(key);
+            socialRoles(player).forEach(role => tester.roles.add(role));
+            const deviceValue = String(player.dispositivo || "").trim();
+            const deviceKey = deviceValue.toLocaleLowerCase("pt-BR");
+            if (deviceValue && !tester.devices.has(deviceKey)) {
+                tester.devices.set(deviceKey, socialDevice(deviceValue));
+            }
+            socialModes(player).forEach(mode => {
+                const modeKey = mode.normalize("NFKC").toLocaleLowerCase("pt-BR");
+                if (!tester.modes.has(modeKey)) tester.modes.set(modeKey, mode);
+            });
+
+            if (!tester.avatarUrl && typeof player.avatarUrl === "string" && /^https:\/\//i.test(player.avatarUrl)) {
+                tester.avatarUrl = player.avatarUrl;
+            }
+        });
+
+    return [...grouped.values()];
+}
+
 function renderSocialTesters(records) {
     if (!testersGrid) return;
-    const testers = records.filter(player => player.status !== "inactive" && socialRoles(player).includes("tester"));
-    const priority = role => role.includes("owner") ? 0 : role.includes("admin") ? 1 : role.includes("mod") ? 2 : 3;
-    testers.sort((a, b) => priority(socialRoles(a)) - priority(socialRoles(b)) || String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+
+    const testers = agruparSocialTesters(records);
+    const priority = roles => roles.includes("owner") ? 0 : roles.includes("admin") ? 1 : roles.includes("mod") ? 2 : 3;
+    testers.sort((a, b) => priority([...a.roles]) - priority([...b.roles]) || a.nome.localeCompare(b.nome, "pt-BR"));
+
     if (!testers.length) {
         testersGrid.innerHTML = '<p class="bmc-testers-state">Nenhum Tester ativo encontrado no cadastro do BMC.</p>';
         return;
     }
-    testersGrid.innerHTML = testers.map(player => {
-        const nick = String(player.nome || "Player");
+
+    testersGrid.innerHTML = testers.map((tester, index) => {
+        const nick = tester.nome;
         const safeNick = escapeSocialText(nick);
-        const roles = socialRoles(player);
+        const roles = [...tester.roles];
         const senior = roles.includes("owner") ? "Dono" : roles.includes("admin") ? "ADM" : roles.includes("mod") ? "Moderador" : "";
         const badge = senior ? `${senior} • Tester` : "Tester";
-        const avatar = typeof player.avatarUrl === "string" && /^https:\/\//i.test(player.avatarUrl)
-            ? player.avatarUrl
-            : `https://tabavatars.net/avatar/?username=${encodeURIComponent(nick)}&platform=bedrock&size=150&type=helm`;
+        const avatar = tester.avatarUrl || `https://tabavatars.net/avatar/?username=${encodeURIComponent(nick)}&platform=bedrock&size=150&type=helm`;
+        const modes = [...tester.modes.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+        const devices = [...tester.devices.values()];
+        const detailsId = `bmc-tester-modes-${index}`;
+        const modesMarkup = modes.length
+            ? modes.map(mode => `<span class="tester-mode-chip">${escapeSocialText(mode)}</span>`).join("")
+            : '<span class="tester-mode-empty">Nenhum modo informado no cadastro.</span>';
+        const deviceMarkup = devices.length ? devices.map(escapeSocialText).join(" • ") : "Dispositivo não informado";
+
         return `<article class="tester-card">
-            <div class="tester-avatar"><img src="${escapeSocialText(avatar)}" alt="Avatar de ${safeNick}" loading="lazy"></div>
-            <div class="tester-info"><h3>${safeNick}</h3><span class="tester-role ${senior ? "admin" : ""}"><i class="ri-shield-star-line"></i>${escapeSocialText(badge)}</span></div>
-            <div class="tester-footer"><span>BMC Tester</span><small class="tester-device-label">${escapeSocialText(socialDevice(player.dispositivo))}</small></div>
+            <button class="tester-card-toggle" type="button" aria-expanded="false" aria-controls="${detailsId}">
+                <div class="tester-avatar"><img src="${escapeSocialText(avatar)}" alt="Avatar de ${safeNick}" loading="lazy"></div>
+                <div class="tester-info"><h3>${safeNick}</h3><span class="tester-role ${senior ? "admin" : ""}"><i class="ri-shield-star-line"></i>${escapeSocialText(badge)}</span></div>
+                <div class="tester-footer"><span>BMC Tester</span><small class="tester-device-label">${deviceMarkup}</small></div>
+                <span class="tester-card-expand-hint"><span>${modes.length} ${modes.length === 1 ? "modo" : "modos"} • Ver modos</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></span>
+            </button>
+            <div class="tester-modes-panel" id="${detailsId}" hidden>
+                <p>Modos em que este Tester atua</p>
+                <div class="tester-mode-list">${modesMarkup}</div>
+            </div>
         </article>`;
     }).join("");
+}
+
+// Expande/recolhe os modos sem navegar para outra página.
+if (testersGrid) {
+    testersGrid.addEventListener("click", event => {
+        const toggle = event.target.closest(".tester-card-toggle");
+        if (!toggle || !testersGrid.contains(toggle)) return;
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+        toggle.setAttribute("aria-expanded", String(!expanded));
+        toggle.closest(".tester-card")?.classList.toggle("is-expanded", !expanded);
+        if (panel) panel.hidden = expanded;
+        const icon = toggle.querySelector(".tester-card-expand-hint i");
+        if (icon) icon.className = expanded ? "ri-arrow-down-s-line" : "ri-arrow-up-s-line";
+    });
 }
 
 if (testersGrid) {
