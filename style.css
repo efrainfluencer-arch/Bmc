@@ -3352,3 +3352,78 @@ input[type="file"]{
   .navbar nav { column-gap: 10px; row-gap: 8px; }
   .navbar nav a { font-size: 10px; }
 }
+
+
+/* =========================================
+   TESTERS AGRUPADOS POR NICK + MODOS EXPANSÍVEIS
+========================================= */
+.tester-card-toggle {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+.tester-card-toggle:focus-visible {
+    outline: 2px solid var(--primary, #22c55e);
+    outline-offset: 5px;
+    border-radius: 12px;
+}
+.tester-card.is-expanded {
+    border-color: rgba(34,197,94,.5);
+}
+.tester-card-expand-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+    color: var(--primary, #22c55e);
+    font-size: 12px;
+    font-weight: 700;
+}
+.tester-card-expand-hint i {
+    font-size: 17px;
+    line-height: 1;
+}
+.tester-modes-panel {
+    margin-top: 15px;
+    padding: 14px 2px 2px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    text-align: left;
+}
+.tester-modes-panel[hidden] {
+    display: none !important;
+}
+.tester-modes-panel > p {
+    margin: 0 0 10px;
+    color: var(--text-secondary, #aab2c5);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+.tester-mode-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+}
+.tester-mode-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 1px solid rgba(34,197,94,.2);
+    border-radius: 999px;
+    background: rgba(34,197,94,.09);
+    color: #a7f3c2;
+    font-size: 11px;
+    font-weight: 600;
+}
+.tester-mode-empty {
+    color: var(--text-secondary, #aab2c5);
+    font-size: 11px;
+}
