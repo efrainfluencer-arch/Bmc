@@ -3340,3 +3340,15 @@ input[type="file"]{
 .bmc-page-item-body{min-width:0}
 .bmc-page-item-body h2,.bmc-page-item-body p,.bmc-page-content{overflow-wrap:anywhere;word-break:normal}
 .bmc-page-item-image{max-width:100%;height:auto}
+
+
+/* BMC • Navegação padronizada com a página Sobre */
+.navbar nav { flex-wrap: wrap; align-items: center; }
+@media (max-width: 700px) {
+  .navbar nav { row-gap: 10px; column-gap: 13px; justify-content: center; }
+  .navbar nav a { white-space: nowrap; }
+}
+@media (max-width: 500px) {
+  .navbar nav { column-gap: 10px; row-gap: 8px; }
+  .navbar nav a { font-size: 10px; }
+}

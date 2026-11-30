@@ -87,6 +87,7 @@
                 <a href="noticias.html">Notícias</a>
                 <a href="sociais.html" class="active">Sociais</a>
                 <a href="staff.html">Equipe</a>
+                <a href="sobre.html">Sobre</a>
             </nav>
 
 
@@ -230,6 +231,23 @@
 
 
 <!-- =====================================
+     TESTERS • DADOS DO FIREBASE
+===================================== -->
+
+<section class="testers-section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-label">EQUIPE BMC</span>
+            <h2>Nossos Testers</h2>
+            <p>Conheça os membros responsáveis pelos testes e pela avaliação competitiva dos jogadores.</p>
+        </div>
+        <div class="testers-grid" id="bmc-testers-grid" aria-live="polite">
+            <p class="bmc-testers-state">Carregando testers...</p>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================
      CANDIDATURA PARA TESTER
 ===================================== -->
 <section class="tester-apply-section" id="candidatura-tester">
@@ -320,599 +338,11 @@
 .tester-form-status.error { color: #ff8585; }
 @media (max-width: 680px) { .tester-form-fields { grid-template-columns: 1fr; } .tester-mode-options { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 380px) { .tester-mode-options { grid-template-columns: 1fr; } }
+
+.bmc-testers-state { grid-column: 1 / -1; width: 100%; text-align: center; color: var(--text-secondary, #aab2c5); padding: 24px; }
+.tester-device-label { display: block; margin-top: 5px; color: var(--text-secondary, #9ca6bb); font-size: 11px; }
 </style>
 
-
-<!-- =====================================
-     TESTERS
-===================================== -->
-
-<section class="testers-section">
-
-    <div class="container">
-
-
-        <!-- TÍTULO -->
-
-        <div class="section-heading">
-
-            <span class="section-label">
-
-                EQUIPE BMC
-
-            </span>
-
-
-            <h2>
-
-                Nossos Testers
-
-            </h2>
-
-
-            <p>
-
-                Conheça os membros responsáveis
-                pelos testes e pela avaliação
-                competitiva dos jogadores.
-
-            </p>
-
-        </div>
-
-
-
-        <!-- GRID -->
-
-        <div class="testers-grid">
-
-
-
-            <!-- ORXNGE -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=zDream4654"
-                        alt="Orxnge"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        Orxnge
-
-                    </h3>
-
-
-                    <span class="tester-role admin">
-
-                        <i class="ri-shield-star-line"></i>
-
-                        ADM • Tester
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Staff
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@onlyyorange?si=2PAQSAD69gaBosv7"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- CUSHLL -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=cushll"
-                        alt="Cushll"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        Cushll
-
-                    </h3>
-
-
-                    <span class="tester-role">
-
-                        <i class="ri-sword-line"></i>
-
-                        Tester
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Tester
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@cushll?si=wDKcEzAFlx-LAopB"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- EFRAZBR -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=efrazBR&type=helm"
-                        alt="efrazBR"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        efrazBR
-
-                    </h3>
-
-
-                    <span class="tester-role owner">
-
-                        <i class="ri-vip-crown-line"></i>
-
-                        Dono
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Owner
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@efraxbr?si=ETCKwl0wJIYCD266"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- DARIQUI -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=NightWizard4039&type=helm"
-                        alt="Dariqui"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        Dariqui
-
-                    </h3>
-
-
-                    <span class="tester-role admin">
-
-                        <i class="ri-shield-star-line"></i>
-
-                        ADM • Tester
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Staff
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@dariqui107?si=wphXCoHGrGHB5Bvm"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- PDRIN -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=selewct&type=helm"
-                        alt="Pdrin"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        Pdrin
-
-                    </h3>
-
-
-                    <span class="tester-role">
-
-                        <i class="ri-sword-line"></i>
-
-                        Tester
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Tester
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@pdrinselwct?si=ThQNLb0snsmgpSFi"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- TH90C -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=Th90c"
-                        alt="Th90c"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        Th90c
-
-                    </h3>
-
-
-                    <span class="tester-role">
-
-                        <i class="ri-sword-line"></i>
-
-                        Tester
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Tester
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@th90c?si=TXK13Ur4FrUVf8UT"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- MINEMANMER -->
-
-            <div class="tester-card">
-
-                <div class="tester-avatar">
-
-                    <img
-                        src="https://tabavatars.net/avatar/?username=Minemanmer"
-                        alt="Minemanmer"
-                    >
-
-                </div>
-
-
-                <div class="tester-info">
-
-                    <h3>
-
-                        Minemanmer
-
-                    </h3>
-
-
-                    <span class="tester-role">
-
-                        <i class="ri-sword-line"></i>
-
-                        Tester
-
-                    </span>
-
-                </div>
-
-
-                <div class="tester-footer">
-
-                    <span>
-
-                        BMC Tester
-
-                    </span>
-
-                    <a
-                        href="https://youtube.com/@minemammer?si=ho9B_0n6u7XptZ1E"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="tester-youtube"
-                        title="YouTube"
-                    >
-
-                        <i class="ri-youtube-fill"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-          <!-- UTYI -->
-
-<div class="tester-card">
-
-    <div class="tester-avatar">
-
-        <img
-            src="https://tabavatars.net/avatar/?username=zHyzeG0D&type=helm"
-            alt="zHyzeG0D"
-        >
-
-    </div>
-
-
-    <div class="tester-info">
-
-        <h3>
-
-            zHyzeG0D
-
-        </h3>
-
-
-        <span class="tester-role">
-
-            <i class="ri-sword-line"></i>
-
-            Tester
-
-        </span>
-
-    </div>
-
-
-    <div class="tester-footer">
-
-        <span>
-
-            BMC Tester
-
-        </span>
-
-        <a
-            href="https://youtube.com/@tiohades?si=mnxIy_K-RxT3rUhv"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="tester-youtube"
-            title="YouTube"
-        >
-
-            <i class="ri-youtube-fill"></i>
-
-        </a>
-
-    </div>
-
-</div>
-
-
-
-<!-- SOLEDBYTODD -->
-
-<div class="tester-card">
-
-    <div class="tester-avatar">
-
-        <img
-            src="https://tabavatars.net/avatar/?username=Soledbytodd&type=helm"
-            alt="Soledbytodd"
-        >
-
-    </div>
-
-
-    <div class="tester-info">
-
-        <h3>
-
-            Soledbytodd
-
-        </h3>
-
-
-        <span class="tester-role">
-
-            <i class="ri-sword-line"></i>
-
-            Tester
-
-        </span>
-
-    </div>
-
-
-    <div class="tester-footer">
-
-        <span>
-
-            BMC Tester
-
-        </span>
-
-        <a
-            href="https://youtube.com/@soldw22?si=HZSjAC2bYPgSm180"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="tester-youtube"
-            title="YouTube"
-        >
-
-            <i class="ri-youtube-fill"></i>
-
-        </a>
-
-    </div>
-
-</div>
-
-        </div>
-
-    </div>
-
-   
-  
-  
-  
-</section>
 
 
 
@@ -986,16 +416,70 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, serverTimestamp, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDhsV1GJeEvBGBAQmcUXQ8FDcAOXus4DP0",
     authDomain: "bmc-ranking.firebaseapp.com",
     projectId: "bmc-ranking",
     storageBucket: "bmc-ranking.firebasestorage.app",
-    messagingSenderId: "811110802",
-    appId: "1:811110802:web:3370c3289ab07b83493d0f"
+    messagingSenderId: "81111080222",
+    appId: "1:81111080222:web:3370c3289ab07b83493d0f"
 };
+
+// Lista pública de testers: usa os mesmos registros da coleção "players"
+// e considera somente jogadores ativos que possuem o cargo tester.
+const socialApp = initializeApp(firebaseConfig, "bmc-social-testers");
+const socialDb = getFirestore(socialApp);
+const testersGrid = document.getElementById("bmc-testers-grid");
+
+function escapeSocialText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[ch]));
+}
+function socialRoles(player) {
+    const current = Array.isArray(player.cargos) ? player.cargos : [];
+    const legacy = player.discordTag && player.discordTag !== "none" ? [player.discordTag] : [];
+    return [...new Set([...current, ...legacy].map(v => String(v).trim().toLowerCase()).filter(Boolean))];
+}
+function socialDevice(value) {
+    const devices = { mobile: "Mobile", pc: "PC / Teclado e mouse", controller: "Controle" };
+    return devices[String(value || "").toLowerCase()] || "Dispositivo não informado";
+}
+function renderSocialTesters(records) {
+    if (!testersGrid) return;
+    const testers = records.filter(player => player.status !== "inactive" && socialRoles(player).includes("tester"));
+    const priority = role => role.includes("owner") ? 0 : role.includes("admin") ? 1 : role.includes("mod") ? 2 : 3;
+    testers.sort((a, b) => priority(socialRoles(a)) - priority(socialRoles(b)) || String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+    if (!testers.length) {
+        testersGrid.innerHTML = '<p class="bmc-testers-state">Nenhum Tester ativo encontrado no cadastro do BMC.</p>';
+        return;
+    }
+    testersGrid.innerHTML = testers.map(player => {
+        const nick = String(player.nome || "Player");
+        const safeNick = escapeSocialText(nick);
+        const roles = socialRoles(player);
+        const senior = roles.includes("owner") ? "Dono" : roles.includes("admin") ? "ADM" : roles.includes("mod") ? "Moderador" : "";
+        const badge = senior ? `${senior} • Tester` : "Tester";
+        const avatar = typeof player.avatarUrl === "string" && /^https:\/\//i.test(player.avatarUrl)
+            ? player.avatarUrl
+            : `https://tabavatars.net/avatar/?username=${encodeURIComponent(nick)}&platform=bedrock&size=150&type=helm`;
+        return `<article class="tester-card">
+            <div class="tester-avatar"><img src="${escapeSocialText(avatar)}" alt="Avatar de ${safeNick}" loading="lazy"></div>
+            <div class="tester-info"><h3>${safeNick}</h3><span class="tester-role ${senior ? "admin" : ""}"><i class="ri-shield-star-line"></i>${escapeSocialText(badge)}</span></div>
+            <div class="tester-footer"><span>BMC Tester</span><small class="tester-device-label">${escapeSocialText(socialDevice(player.dispositivo))}</small></div>
+        </article>`;
+    }).join("");
+}
+
+if (testersGrid) {
+    onSnapshot(collection(socialDb, "players"), snapshot => {
+        const records = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+        renderSocialTesters(records);
+    }, error => {
+        console.error("Erro ao carregar testers do Firebase:", error);
+        testersGrid.innerHTML = '<p class="bmc-testers-state">Não foi possível carregar os testers. Verifique a permissão de leitura da coleção players no Firestore.</p>';
+    });
+}
 
 const form = document.getElementById("tester-application-form");
 if (form) {
