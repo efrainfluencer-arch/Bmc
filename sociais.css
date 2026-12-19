@@ -913,3 +913,26 @@
     line-height: 1;
 
 }
+
+/* =========================================
+   FIX — cards de Testers independentes
+   Cada card tem a sua própria altura: ao abrir "Ver modos" em um, os vizinhos da mesma linha não esticam.
+   Também evita o retângulo azul de toque no celular e o "hover preso" depois do toque.
+========================================= */
+.testers-grid {
+    align-items: start;
+}
+.tester-card-toggle {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+@media (hover: none) {
+    .tester-card:hover {
+        transform: none;
+        box-shadow: none;
+        border-color: rgba(255,255,255,.08);
+    }
+    .tester-card.is-expanded:hover {
+        border-color: rgba(34,197,94,.5);
+    }
+}
