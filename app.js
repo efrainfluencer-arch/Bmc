@@ -1206,7 +1206,17 @@ function atualizarStats(players){
 
 // =========================================
 // 🏷️ FORMATAR TIER
+// Mostra o nome novo (HT/MT/LT de 5 a 1) a partir da chave guardada no banco (splus, aminus...).
+// Também aceita os nomes antigos (S+, A-...) e os novos.
 // =========================================
+
+const BMC_TIER_NAMES = {
+    splus: "HT1", s: "MT1", sminus: "LT1",
+    aplus: "HT2", a: "MT2", aminus: "LT2",
+    bplus: "HT3", b: "MT3", bminus: "LT3",
+    cplus: "HT4", c: "MT4", cminus: "LT4",
+    dplus: "HT5", d: "MT5", dminus: "LT5"
+};
 
 function formatTier(tier){
 
@@ -1216,20 +1226,25 @@ function formatTier(tier){
 
     }
 
+    const value = String(tier).trim().toLowerCase().replace(/\s+/g, "");
 
-    return tier
+    if(BMC_TIER_NAMES[value]){
 
-        .replace(
-            "plus",
-            "+"
-        )
+        return BMC_TIER_NAMES[value];
 
-        .replace(
-            "minus",
-            "-"
-        )
+    }
 
-        .toUpperCase();
+    const antigo = {"s+":"splus","s-":"sminus","a+":"aplus","a-":"aminus","b+":"bplus","b-":"bminus","c+":"cplus","c-":"cminus","d+":"dplus","d-":"dminus"}[value];
+
+    if(antigo){
+
+        return BMC_TIER_NAMES[antigo];
+
+    }
+
+    const jaNovo = String(tier).trim().toUpperCase();
+
+    return /^(HT|MT|LT)[1-5]$/.test(jaNovo) ? jaNovo : String(tier).replace("plus", "+").replace("minus", "-").toUpperCase();
 
 }
 

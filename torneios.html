@@ -105,9 +105,11 @@
             return date ? date.toLocaleDateString("pt-BR", { day:"2-digit", month:"short", year:"numeric", timeZone:"America/Sao_Paulo" }) : "Data não informada";
         };
         const tierLabel = value => {
-            const raw = String(value || "").toLowerCase();
-            const labels = {dminus:"D-", d:"D", dplus:"D+", cminus:"C-", c:"C", cplus:"C+", bminus:"B-", b:"B", bplus:"B+", aminus:"A-", a:"A", aplus:"A+", sminus:"S-", s:"S", splus:"S+"};
-            return labels[raw] || String(value || "—");
+            const raw = String(value || "").toLowerCase().replace(/\s+/g, "");
+            const labels = {dminus:"LT5", d:"MT5", dplus:"HT5", cminus:"LT4", c:"MT4", cplus:"HT4", bminus:"LT3", b:"MT3", bplus:"HT3", aminus:"LT2", a:"MT2", aplus:"HT2", sminus:"LT1", s:"MT1", splus:"HT1"};
+            const antigos = {"d-":"dminus", "d+":"dplus", "c-":"cminus", "c+":"cplus", "b-":"bminus", "b+":"bplus", "a-":"aminus", "a+":"aplus", "s-":"sminus", "s+":"splus"};
+            const novos = {lt5:"LT5", mt5:"MT5", ht5:"HT5", lt4:"LT4", mt4:"MT4", ht4:"HT4", lt3:"LT3", mt3:"MT3", ht3:"HT3", lt2:"LT2", mt2:"MT2", ht2:"HT2", lt1:"LT1", mt1:"MT1", ht1:"HT1"};
+            return labels[raw] || labels[antigos[raw]] || novos[raw] || String(value || "—");
         };
         const statusLabels = {
             registration:"Inscrições abertas",

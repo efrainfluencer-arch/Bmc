@@ -298,6 +298,26 @@ function getPlayerAvatar(
 
 
 /* =========================================
+   NOMES DAS TIERS
+   Internamente o banco guarda a chave (splus, aminus...). Na tela aparece o nome novo: HT (high), MT (mid) e LT (low), de 5 a 1.
+   Também aceita os nomes antigos (S+, A-...) e os novos (HT1, LT5...) para não quebrar dados antigos.
+========================================= */
+const BMC_TIER_NAMES = {
+    splus: "HT1", s: "MT1", sminus: "LT1",
+    aplus: "HT2", a: "MT2", aminus: "LT2",
+    bplus: "HT3", b: "MT3", bminus: "LT3",
+    cplus: "HT4", c: "MT4", cminus: "LT4",
+    dplus: "HT5", d: "MT5", dminus: "LT5"
+};
+const BMC_TIER_ALIASES = (() => {
+    const aliases = {};
+    Object.entries(BMC_TIER_NAMES).forEach(([key, name]) => { aliases[name.toLowerCase()] = key; });
+    [["s+", "splus"], ["s-", "sminus"], ["a+", "aplus"], ["a-", "aminus"], ["b+", "bplus"], ["b-", "bminus"],
+     ["c+", "cplus"], ["c-", "cminus"], ["d+", "dplus"], ["d-", "dminus"]].forEach(([alias, key]) => { aliases[alias] = key; });
+    return aliases;
+})();
+
+/* =========================================
    FORMATAR TIER
 ========================================= */
 
@@ -307,24 +327,16 @@ function formatTier(t) {
 
         return "";
 
+    const key = normalizarTier(t);
 
-    return t
-        .toString()
-        .replace(
-            "plus",
-            "+"
-        )
-        .replace(
-            "minus",
-            "-"
-        )
-        .toUpperCase();
+    return BMC_TIER_NAMES[key] || t.toString().toUpperCase();
 
 }
 
 
 /* =========================================
    NORMALIZAR TIER
+   Devolve sempre a chave interna (splus, bminus...), usada nas classes de cor e na pontuação.
 ========================================= */
 
 function normalizarTier(tier) {
@@ -333,11 +345,13 @@ function normalizarTier(tier) {
 
         return "";
 
-
-    return tier
+    const value = tier
         .toString()
         .trim()
-        .toLowerCase();
+        .toLowerCase()
+        .replace(/\s+/g, "");
+
+    return BMC_TIER_ALIASES[value] || value;
 
 }
 
