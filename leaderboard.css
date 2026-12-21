@@ -3,7 +3,6 @@
    CSS exclusivo da página Leaderboard
 ========================================================= */
 
-
 /* =========================================================
    HERO
 ========================================================= */
@@ -33,7 +32,6 @@
     color: var(--text-secondary);
     line-height: 1.7;
 }
-
 
 /* =========================================================
    ESTATÍSTICAS
@@ -74,7 +72,6 @@
     color: var(--text-secondary);
     font-size: 14px;
 }
-
 
 /* =========================================================
    FILTROS
@@ -130,7 +127,6 @@
 .search-box input::placeholder {
     color: var(--text-secondary);
 }
-
 
 /* FILTROS */
 
@@ -188,7 +184,6 @@
     color: var(--text);
 }
 
-
 /* =========================================================
    TOP 3
 ========================================================= */
@@ -208,7 +203,6 @@
     gap: 25px;
     align-items: stretch;
 }
-
 
 /* CARD TOP 3 */
 
@@ -272,7 +266,6 @@
     font-weight: 700;
 }
 
-
 /* TOP 3 CORES */
 
 .top-card.place-1 {
@@ -296,7 +289,6 @@
     border: 2px solid #CD7F32;
 }
 
-
 /* =========================================================
    RANKING COMPLETO
 ========================================================= */
@@ -310,7 +302,6 @@
     flex-direction: column;
     gap: 14px;
 }
-
 
 /* CARD DO PLAYER */
 
@@ -346,7 +337,6 @@
         0 10px 30px rgba(34, 197, 94, 0.10);
 }
 
-
 /* POSIÇÃO */
 
 .ranking-position {
@@ -361,7 +351,6 @@
 
     color: var(--text-secondary);
 }
-
 
 /* AVATAR */
 
@@ -378,7 +367,6 @@
 
     border: 2px solid var(--border);
 }
-
 
 /* INFORMAÇÕES */
 
@@ -423,7 +411,6 @@
     font-size: 13px;
 }
 
-
 /* TIER */
 
 .ranking-tier {
@@ -441,7 +428,6 @@
     flex-shrink: 0;
 }
 
-
 /* PONTOS */
 
 .ranking-points {
@@ -456,7 +442,6 @@
 
     flex-shrink: 0;
 }
-
 
 /* =========================================================
    DESTAQUE TOP 3 NO RANKING
@@ -494,7 +479,6 @@
             var(--surface)
         );
 }
-
 
 /* =========================================================
    CORES DOS TIERS
@@ -535,7 +519,6 @@
     color: #fff;
 }
 
-
 /* =========================================================
    MODAL DO PLAYER
 ========================================================= */
@@ -571,7 +554,6 @@
     visibility: visible;
 }
 
-
 /* FUNDO CLICÁVEL */
 
 .player-modal-overlay {
@@ -580,7 +562,6 @@
 
     cursor: pointer;
 }
-
 
 /* CONTEÚDO */
 
@@ -611,7 +592,6 @@
 #player-modal.active .player-modal-content {
     transform: translateY(0) scale(1);
 }
-
 
 /* BOTÃO FECHAR */
 
@@ -646,7 +626,6 @@
     background: #EF4444;
     border-color: #EF4444;
 }
-
 
 /* CABEÇALHO DO PLAYER */
 
@@ -697,7 +676,6 @@
     font-size: 20px;
 }
 
-
 /* PONTUAÇÃO */
 
 .modal-player-score {
@@ -728,7 +706,6 @@
 
     font-size: 22px;
 }
-
 
 /* MODOS */
 
@@ -780,11 +757,9 @@
     font-weight: 800;
 }
 
-
 /* =========================================================
    MOBILE / TABLET
 ========================================================= */
-
 
 /* TABLET */
 
@@ -805,7 +780,6 @@
     }
 
 }
-
 
 /* TABLET PEQUENO */
 
@@ -867,7 +841,6 @@
 
 }
 
-
 /* CELULAR */
 
 @media (max-width: 600px) {
@@ -883,7 +856,6 @@
     .leaderboard-hero p {
         font-size: 14px;
     }
-
 
     /* ESTATÍSTICAS */
 
@@ -908,7 +880,6 @@
         font-size: 12px;
     }
 
-
     /* TOP 3 */
 
     .top-three {
@@ -918,7 +889,6 @@
     .section-title {
         font-size: 24px;
     }
-
 
     /* RANKING */
 
@@ -982,7 +952,6 @@
         font-size: 14px;
     }
 
-
     /* MODAL */
 
     #player-modal {
@@ -1017,7 +986,6 @@
     }
 
 }
-
 
 /* CELULAR PEQUENO */
 
@@ -1125,7 +1093,6 @@
     visibility: visible !important;
 }
 
-
 /* =========================================
    CORES DAS TIERS
 ========================================= */
@@ -1169,7 +1136,6 @@
    📱 RESPONSIVIDADE COMPLETA - LEADERBOARD
 ========================================= */
 
-
 /* =========================================
    💻 TABLETS E TELAS MÉDIAS
    901px até 1100px
@@ -1195,7 +1161,6 @@
         padding: 10px 15px;
     }
 
-
     /* HERO */
 
     .leaderboard-hero {
@@ -1205,7 +1170,6 @@
     .leaderboard-hero h1 {
         font-size: 3.2rem;
     }
-
 
     /* STATS */
 
@@ -1222,7 +1186,6 @@
         font-size: 2.2rem;
     }
 
-
     /* TOP 3 */
 
     #top-three-container {
@@ -1237,7 +1200,6 @@
         width: 95px;
         height: 95px;
     }
-
 
     /* RANKING */
 
@@ -1261,7 +1223,6 @@
     }
 
 }
-
 
 /* =========================================
    📱 TABLET
@@ -1293,7 +1254,6 @@
         font-size: 14px;
     }
 
-
     /* HERO */
 
     .leaderboard-hero {
@@ -1304,13 +1264,11 @@
         font-size: 2.8rem;
     }
 
-
     /* STATS */
 
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-
 
     /* TOP 3 */
 
@@ -1323,7 +1281,6 @@
     .place-1 {
         transform: none;
     }
-
 
     /* FILTROS */
 
@@ -1357,7 +1314,6 @@
     }
 
 }
-
 
 /* =========================================
    📱 CELULAR
@@ -1419,7 +1375,6 @@
         font-size: 13px;
     }
 
-
     /* =====================================
        HERO
     ===================================== */
@@ -1441,7 +1396,6 @@
         font-size: 12px;
         padding: 7px 13px;
     }
-
 
     /* =====================================
        STATS
@@ -1468,7 +1422,6 @@
     .stat-card span {
         font-size: 12px;
     }
-
 
     /* =====================================
        FILTROS
@@ -1499,7 +1452,6 @@
         padding: 12px;
     }
 
-
     /* =====================================
        TOP 3
     ===================================== */
@@ -1529,7 +1481,6 @@
     .top-card span {
         font-size: 17px;
     }
-
 
     /* =====================================
        RANKING
@@ -1622,7 +1573,6 @@
 
 }
 
-
 /* =========================================
    📱 CELULARES PEQUENOS
    Até 500px
@@ -1633,7 +1583,6 @@
     .container {
         width: 92%;
     }
-
 
     /* NAVBAR */
 
@@ -1667,13 +1616,11 @@
         font-size: 11px;
     }
 
-
     /* HERO */
 
     .leaderboard-hero h1 {
         font-size: 2rem;
     }
-
 
     /* STATS */
 
@@ -1688,7 +1635,6 @@
     .stat-card h2 {
         font-size: 1.5rem;
     }
-
 
     /* RANKING */
 
@@ -1736,7 +1682,6 @@
     .ranking-points {
         font-size: 11px;
     }
-
 
     /* MODAL */
 
@@ -1799,7 +1744,6 @@
 
 }
 
-
 /* =========================================
    📱 CELULARES MUITO PEQUENOS
    Até 380px
@@ -1855,7 +1799,6 @@
     animation: leaderboardFadeScale 0.55s ease both;
 }
 
-
 /* =========================================
    FADE + LEVE SCALE
 ========================================= */
@@ -1873,7 +1816,6 @@
     }
 
 }
-
 
 /* =========================================
    DELAY DOS CARDS
@@ -1919,7 +1861,6 @@
     animation-delay: 0.50s;
 }
 
-
 /* =========================================
    TOP 3
 ========================================= */
@@ -1935,7 +1876,6 @@
 .top-card:nth-child(3) {
     animation-delay: 0.30s;
 }
-
 
 /* =========================================
    STATS
@@ -1960,7 +1900,6 @@
 .stat-card:nth-child(5) {
     animation-delay: 0.25s;
 }
-
 
 /* =========================================
    ACESSIBILIDADE
@@ -1997,7 +1936,6 @@
     animation: textFadeScale 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-
 @keyframes textFadeScale {
 
     from {
@@ -2011,7 +1949,6 @@
     }
 
 }
-
 
 /* =========================================
    DELAY DOS TEXTOS
@@ -2033,7 +1970,6 @@
     animation-delay: 0.10s;
 }
 
-
 /* =========================================
    NÚMEROS DAS ESTATÍSTICAS
 ========================================= */
@@ -2045,7 +1981,6 @@
 .stat-card span {
     animation-delay: 0.22s;
 }
-
 
 /* =========================================
    CONTEÚDO DOS PLAYERS
@@ -2071,7 +2006,6 @@
     animation-delay: 0.25s;
 }
 
-
 /* =========================================
    TOP 3
 ========================================= */
@@ -2087,7 +2021,6 @@
 .top-card span {
     animation-delay: 0.30s;
 }
-
 
 /* =========================================
    REDUZIR ANIMAÇÕES SE NECESSÁRIO
@@ -2114,95 +2047,7 @@
 
 }
 
-
-/* =========================================================
-   BMC RANKED — PATENTES E PERFIL DO JOGADOR
-========================================================= */
-:root {
-  --ranked-bronze: #cd7f32;
-  --ranked-silver: #c5ccd5;
-  --ranked-gold: #f4c542;
-  --ranked-platinum: #7de0d2;
-  --ranked-diamond: #58b8ff;
-  --ranked-elite: #bd83ff;
-}
-
-.ranked-player-clickable { cursor: pointer; }
-.ranked-player-clickable:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
-.ranked-player-clickable:hover { transform: translateY(-3px); }
-.ranked-player-clickable[class*="division-bronze"] { --division-color: var(--ranked-bronze); --division-rgb: 205,127,50; }
-.ranked-player-clickable[class*="division-prata"] { --division-color: var(--ranked-silver); --division-rgb: 197,204,213; }
-.ranked-player-clickable[class*="division-ouro"] { --division-color: var(--ranked-gold); --division-rgb: 244,197,66; }
-.ranked-player-clickable[class*="division-platina"] { --division-color: var(--ranked-platinum); --division-rgb: 125,224,210; }
-.ranked-player-clickable[class*="division-diamante"] { --division-color: var(--ranked-diamond); --division-rgb: 88,184,255; }
-.ranked-player-clickable.division-elite { --division-color: var(--ranked-elite); --division-rgb: 189,131,255; }
-.ranked-player-clickable[class*="division-"] { border: 2px solid var(--division-color, var(--border)); background: linear-gradient(110deg, rgba(var(--division-rgb, 34,197,94),.10), var(--surface) 55%); }
-.ranked-player-clickable[class*="division-"] .ranking-avatar,
-.ranked-player-clickable[class*="division-"] .top-avatar { border-color: var(--division-color, var(--primary)); }
-.ranked-player-clickable[class*="division-"] .ranked-division,
-.ranked-player-clickable[class*="division-"] .top-division-label { color: var(--division-color, var(--primary)); }
-.ranked-division { border: 1px solid currentColor; border-radius: 8px; padding: 7px 10px; background: rgba(0,0,0,.12); }
-.ranked-mode-chip { border: 1px solid rgba(255,255,255,.08); }
-
-/* Modal Ranked */
-#player-modal.modal-ranked-open .player-modal-content { width: min(760px, 100%); }
-.ranked-profile-modal { --division-color: var(--ranked-bronze); }
-.ranked-profile-modal[class*="division-bronze"] { --division-color: var(--ranked-bronze); }
-.ranked-profile-modal[class*="division-prata"] { --division-color: var(--ranked-silver); }
-.ranked-profile-modal[class*="division-ouro"] { --division-color: var(--ranked-gold); }
-.ranked-profile-modal[class*="division-platina"] { --division-color: var(--ranked-platinum); }
-.ranked-profile-modal[class*="division-diamante"] { --division-color: var(--ranked-diamond); }
-.ranked-profile-modal.division-elite { --division-color: var(--ranked-elite); }
-.ranked-profile-header { display:flex; align-items:center; gap:18px; padding: 8px 44px 22px 0; }
-.ranked-profile-header .modal-player-avatar { margin:0; border-color:var(--division-color); }
-.ranked-profile-title { min-width:0; }
-.ranked-profile-title h2 { margin:5px 0; overflow-wrap:anywhere; }
-.ranked-profile-eyebrow { font-size:11px; letter-spacing:.12em; color:var(--text-secondary); font-weight:800; }
-.ranked-device-label { color:var(--text-secondary); font-size:13px; }
-.ranked-profile-overall { display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:center; padding:18px; margin-bottom:22px; border:1px solid var(--division-color); border-radius:14px; background:linear-gradient(110deg, color-mix(in srgb, var(--division-color) 15%, transparent), rgba(255,255,255,.02)); }
-.ranked-profile-overall > span:first-child { color:var(--text-secondary); font-size:13px; }
-.ranked-profile-overall > strong { grid-row:span 2; color:var(--division-color); font-size:30px; }
-.ranked-division-badge { display:inline-flex; width:max-content; border:1px solid currentColor; border-radius:7px; padding:4px 9px; font-size:12px; font-weight:800; }
-.ranked-division-badge[class*="division-bronze"], .ranked-profile-mode-heading .division-bronze { color:var(--ranked-bronze); }
-.ranked-division-badge[class*="division-prata"], .ranked-profile-mode-heading .division-prata { color:var(--ranked-silver); }
-.ranked-division-badge[class*="division-ouro"], .ranked-profile-mode-heading .division-ouro { color:var(--ranked-gold); }
-.ranked-division-badge[class*="division-platina"], .ranked-profile-mode-heading .division-platina { color:var(--ranked-platinum); }
-.ranked-division-badge[class*="division-diamante"], .ranked-profile-mode-heading .division-diamante { color:var(--ranked-diamond); }
-.ranked-division-badge.division-elite, .ranked-profile-mode-heading .division-elite { color:var(--ranked-elite); }
-.ranked-profile-modes > h3 { font-size:18px; margin-bottom:14px; }
-.ranked-profile-mode { border:1px solid var(--border); border-radius:13px; padding:14px; margin-bottom:12px; background:rgba(255,255,255,.025); }
-.ranked-profile-mode-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
-.ranked-profile-mode-heading h3 { font-size:16px; margin:0; }
-.ranked-mode-average { font-size:12px; font-weight:800; text-align:right; }
-.ranked-format-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
-.ranked-format-card { display:flex; flex-direction:column; gap:5px; min-width:0; padding:12px 10px; border:1px solid var(--division-color, var(--border)); border-radius:10px; background:linear-gradient(145deg, rgba(var(--division-rgb, 255,255,255),.11), rgba(255,255,255,.025)); }
-.ranked-format-card[class*="division-bronze"] { --division-color:var(--ranked-bronze); --division-rgb:205,127,50; }
-.ranked-format-card[class*="division-prata"] { --division-color:var(--ranked-silver); --division-rgb:197,204,213; }
-.ranked-format-card[class*="division-ouro"] { --division-color:var(--ranked-gold); --division-rgb:244,197,66; }
-.ranked-format-card[class*="division-platina"] { --division-color:var(--ranked-platinum); --division-rgb:125,224,210; }
-.ranked-format-card[class*="division-diamante"] { --division-color:var(--ranked-diamond); --division-rgb:88,184,255; }
-.ranked-format-card.division-elite { --division-color:var(--ranked-elite); --division-rgb:189,131,255; }
-.ranked-format-name { font-size:11px; color:var(--text-secondary); font-weight:700; }
-.ranked-format-card strong { font-size:17px; color:var(--division-color); }
-.ranked-format-division { font-size:11px; color:var(--division-color); font-weight:800; overflow-wrap:anywhere; }
-.ranked-format-card.is-unranked { --division-color:var(--text-secondary); opacity:.7; border-style:dashed; }
-.ranked-mode-average.is-unranked { color:var(--text-secondary); }
-.ranked-profile-footnote { color:var(--text-secondary); font-size:11px; margin-top:16px; }
 body.modal-open { overflow:hidden; }
-@media (max-width:600px) {
-  #player-modal.modal-ranked-open .player-modal-content { width:100%; padding:20px 14px; }
-  .ranked-profile-header { gap:12px; }
-  .ranked-profile-header .modal-player-avatar { width:68px; height:68px; }
-  .ranked-profile-title h2 { font-size:19px; }
-  .ranked-profile-overall { padding:14px; }
-  .ranked-format-grid { gap:6px; }
-  .ranked-format-card { padding:10px 7px; }
-  .ranked-format-card strong { font-size:14px; }
-  .ranked-format-division { font-size:10px; }
-  .ranked-profile-mode { padding:10px; }
-  .ranked-profile-mode-heading { align-items:flex-start; flex-direction:column; }
-  .ranked-mode-average { text-align:left; }
-}
 
 /* Responsive polish */
 @media(max-width:760px){.leaderboard-stats,.stats-grid,.stats-container{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}.player-list,.players-grid,.leaderboard-grid{grid-template-columns:minmax(0,1fr)!important}}
@@ -2296,7 +2141,6 @@ body.modal-open { overflow:hidden; }
     }
 }
 
-
 /* BMC profile tier descriptions — compatible with the legacy leaderboard theme */
 .player-mode-tier-group { display:flex; align-items:center; justify-content:flex-end; gap:10px; min-width:0; }
 .player-mode-description { color:var(--text-secondary, #A7B4C4); font-size:.82rem; font-weight:500; text-align:right; }
@@ -2312,7 +2156,6 @@ body.modal-open { overflow:hidden; }
 @media(max-width:460px) { .player-mode-tier-group { gap:7px; } .player-mode-description { font-size:.72rem; } }
 @media(prefers-reduced-motion:reduce) { .player-mode-row { transition:none !important; animation:none !important; } }
 
-
 /* BMC profile + leaderboard responsive fixes */
 html,body { min-height:100%; background-color:#081626; }
 body { background-image:linear-gradient(180deg,#0a1a2b 0%,#0b1d30 55%,#081626 100%); background-attachment:scroll; }
@@ -2322,7 +2165,6 @@ body { background-image:linear-gradient(180deg,#0a1a2b 0%,#0b1d30 55%,#081626 10
 .player-mode-tier-group { min-width:0; overflow-wrap:anywhere; }
 @media (min-width:1000px) { .player-modal-content,.modal-content,.player-profile-modal { max-height:calc(100vh - 48px); overflow-y:auto; } }
 @media (max-width:600px) { .player-mode-tier-group { gap:8px; } }
-
 
 /* =========================================================
    BMC V2 — RESPONSIVIDADE GLOBAL FINAL
@@ -2355,7 +2197,7 @@ input, select, textarea, button { max-width: 100%; font: inherit; }
 .leaderboard-controls, .ranking-section, .players-section,
 .player-list, .players-grid, .leaderboard-grid,
 .stats-grid, .stats-container, .leaderboard-stats,
-.top-players, .top3-container, .ranked-profile-modal {
+.top-players, .top3-container{
   min-width: 0;
   max-width: 100%;
 }
@@ -2379,39 +2221,38 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 @media (max-width: 900px) {
   .leaderboard-container, .leaderboard-main, .leaderboard-content { padding-left: 20px; padding-right: 20px; }
   .leaderboard-hero { gap: 20px; }
-  .ranked-profile-modal { min-width: 0; }
+  
 }
 @media (max-width: 700px) {
   .leaderboard-container, .leaderboard-main, .leaderboard-content { padding-left: 14px; padding-right: 14px; }
   .leaderboard-stats, .stats-grid, .stats-container { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
   .player-list, .players-grid, .leaderboard-grid { grid-template-columns: minmax(0, 1fr) !important; }
   .leaderboard-filters, .leaderboard-controls { gap: 8px; }
-  .ranked-format-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  
   #player-modal.player-modal { padding: 12px !important; }
   #player-modal .player-modal-content { max-width: 100% !important; }
 }
 @media (max-width: 480px) {
   .leaderboard-container, .leaderboard-main, .leaderboard-content { padding-left: 10px; padding-right: 10px; }
   .leaderboard-stats, .stats-grid, .stats-container { gap: 8px; }
-  .ranked-format-grid { gap: 6px; }
-  .ranked-format-card { min-width: 0; padding: 9px 6px; }
-  .ranked-format-card strong { font-size: 13px; }
-  .ranked-format-name, .ranked-format-division { overflow-wrap: anywhere; }
-  .ranked-profile-header { min-width: 0; }
-  .ranked-profile-title { min-width: 0; overflow-wrap: anywhere; }
+  
+  
+  
+  
+  
+  
   #player-modal.player-modal { padding: 8px !important; }
   #player-modal .player-modal-content { padding: 18px 12px !important; border-radius: 14px !important; }
 }
 @media (max-width: 360px) {
   .leaderboard-stats, .stats-grid, .stats-container { grid-template-columns: minmax(0, 1fr) !important; }
-  .ranked-format-grid { grid-template-columns: minmax(0, 1fr); }
-  .ranked-format-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .ranked-format-division { grid-column: 1 / -1; }
+  
+  
+  
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
-
 
 /* ===== PERFIL: regras legadas que preservam o layout funcional ===== */
 #player-modal {
@@ -2445,7 +2286,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     visibility: visible;
 }
 
-
 /* FUNDO CLICÁVEL */
 
 .player-modal-overlay {
@@ -2454,7 +2294,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 
     cursor: pointer;
 }
-
 
 /* CONTEÚDO */
 
@@ -2485,7 +2324,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 #player-modal.active .player-modal-content {
     transform: translateY(0) scale(1);
 }
-
 
 /* BOTÃO FECHAR */
 
@@ -2520,7 +2358,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     background: #EF4444;
     border-color: #EF4444;
 }
-
 
 /* CABEÇALHO DO PLAYER */
 
@@ -2571,7 +2408,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     font-size: 20px;
 }
 
-
 /* PONTUAÇÃO */
 
 .modal-player-score {
@@ -2602,7 +2438,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 
     font-size: 22px;
 }
-
 
 /* MODOS */
 
@@ -2654,11 +2489,9 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     font-weight: 800;
 }
 
-
 /* =========================================================
    MOBILE / TABLET
 ========================================================= */
-
 
 /* TABLET */
 
@@ -2679,7 +2512,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     }
 
 }
-
 
 /* TABLET PEQUENO */
 
@@ -2741,7 +2573,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 
 }
 
-
 /* CELULAR */
 
 @media (max-width: 600px) {
@@ -2757,7 +2588,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .leaderboard-hero p {
         font-size: 14px;
     }
-
 
     /* ESTATÍSTICAS */
 
@@ -2782,7 +2612,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 12px;
     }
 
-
     /* TOP 3 */
 
     .top-three {
@@ -2792,7 +2621,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .section-title {
         font-size: 24px;
     }
-
 
     /* RANKING */
 
@@ -2856,7 +2684,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 14px;
     }
 
-
     /* MODAL */
 
     #player-modal {
@@ -2891,7 +2718,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     }
 
 }
-
 
 /* CELULAR PEQUENO */
 
@@ -2999,7 +2825,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     visibility: visible !important;
 }
 
-
 /* =========================================
    CORES DAS TIERS
 ========================================= */
@@ -3043,7 +2868,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
    📱 RESPONSIVIDADE COMPLETA - LEADERBOARD
 ========================================= */
 
-
 /* =========================================
    💻 TABLETS E TELAS MÉDIAS
    901px até 1100px
@@ -3069,7 +2893,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         padding: 10px 15px;
     }
 
-
     /* HERO */
 
     .leaderboard-hero {
@@ -3079,7 +2902,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .leaderboard-hero h1 {
         font-size: 3.2rem;
     }
-
 
     /* STATS */
 
@@ -3096,7 +2918,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 2.2rem;
     }
 
-
     /* TOP 3 */
 
     #top-three-container {
@@ -3111,7 +2932,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         width: 95px;
         height: 95px;
     }
-
 
     /* RANKING */
 
@@ -3135,7 +2955,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     }
 
 }
-
 
 /* =========================================
    📱 TABLET
@@ -3167,7 +2986,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 14px;
     }
 
-
     /* HERO */
 
     .leaderboard-hero {
@@ -3178,13 +2996,11 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 2.8rem;
     }
 
-
     /* STATS */
 
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-
 
     /* TOP 3 */
 
@@ -3197,7 +3013,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .place-1 {
         transform: none;
     }
-
 
     /* FILTROS */
 
@@ -3231,7 +3046,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     }
 
 }
-
 
 /* =========================================
    📱 CELULAR
@@ -3293,7 +3107,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 13px;
     }
 
-
     /* =====================================
        HERO
     ===================================== */
@@ -3315,7 +3128,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 12px;
         padding: 7px 13px;
     }
-
 
     /* =====================================
        STATS
@@ -3342,7 +3154,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .stat-card span {
         font-size: 12px;
     }
-
 
     /* =====================================
        FILTROS
@@ -3373,7 +3184,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         padding: 12px;
     }
 
-
     /* =====================================
        TOP 3
     ===================================== */
@@ -3403,7 +3213,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .top-card span {
         font-size: 17px;
     }
-
 
     /* =====================================
        RANKING
@@ -3496,7 +3305,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 
 }
 
-
 /* =========================================
    📱 CELULARES PEQUENOS
    Até 500px
@@ -3507,7 +3315,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .container {
         width: 92%;
     }
-
 
     /* NAVBAR */
 
@@ -3541,13 +3348,11 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
         font-size: 11px;
     }
 
-
     /* HERO */
 
     .leaderboard-hero h1 {
         font-size: 2rem;
     }
-
 
     /* STATS */
 
@@ -3562,7 +3367,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .stat-card h2 {
         font-size: 1.5rem;
     }
-
 
     /* RANKING */
 
@@ -3610,7 +3414,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     .ranking-points {
         font-size: 11px;
     }
-
 
     /* MODAL */
 
@@ -3673,7 +3476,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 
 }
 
-
 /* =========================================
    📱 CELULARES MUITO PEQUENOS
    Até 380px
@@ -3718,7 +3520,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
     }
 
 }
-
 
 /* Movimento discreto: sem animações de entrada nos cards */
 .ranking-card,.top-card,.stat-card { animation: none !important; }
@@ -3899,7 +3700,6 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
   .bmc-profile-stat strong { font-size:1.3rem; }
 }
 
-
 /* =========================================================
    FIX — o blur do perfil do jogador cobre a tela inteira
    Garante que o fundo do modal ocupe toda a janela, em qualquer tamanho.
@@ -3916,4 +3716,32 @@ button, .filter-btn, .filter-button, .device-filter, .mode-filter {
 #player-modal .player-modal-overlay {
     position: absolute !important;
     inset: 0 !important;
+}
+
+/* =========================================================
+   PERFIL DO JOGADOR (modal)
+   - Tier Overall sem o contorno/fundo colorido: aparece só o selo da Tier.
+   - "Tests P/R" ocupa a linha inteira (o card duplicado "Tests passados" foi removido).
+========================================================= */
+#player-modal .modal-player-average-tier {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding-left: 0;
+    padding-right: 0;
+}
+#player-modal .modal-player-average-tier strong.ranking-tier { color: #fff !important; }
+#player-modal .modal-player-average-tier strong.ranking-tier.tier-aplus,
+#player-modal .modal-player-average-tier strong.ranking-tier.tier-a,
+#player-modal .modal-player-average-tier strong.ranking-tier.tier-aminus { color: #081018 !important; }
+#player-modal .modal-player-average-tier strong.ranking-tier.tier-bplus,
+#player-modal .modal-player-average-tier strong.ranking-tier.tier-b,
+#player-modal .modal-player-average-tier strong.ranking-tier.tier-bminus { color: #111 !important; }
+#player-modal .bmc-profile-stat.test-fail-stat { grid-column: 1 / -1; }
+
+/* =========================================================
+   CONTADORES DA PÁGINA: agora são 6 cartões (Jogadores, Modos, Ativos, Inativos, PC, Controle)
+========================================================= */
+@media (min-width: 1100px) {
+    .leaderboard-stats .stats-grid { grid-template-columns: repeat(6, 1fr); gap: 14px; }
 }

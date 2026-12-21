@@ -122,6 +122,14 @@
                 <h2 id="inactive-count">0</h2>
                 <span>Inativos</span>
             </div>
+            <div class="stat-card">
+                <h2 id="pc-count">0</h2>
+                <span>PC</span>
+            </div>
+            <div class="stat-card">
+                <h2 id="controller-count">0</h2>
+                <span>Controle</span>
+            </div>
 
         </div>
 
@@ -178,29 +186,7 @@
 
                 </div>
 
-                <div class="filters-row bmc-extra-filters">
-                    <div class="filter-item">
-                        <label for="ranking-type-filter">Ranking</label>
-                        <select id="ranking-type-filter">
-                            <option value="tiers">Tiers</option>
-                            <option value="elo">Elo Ranqueado</option>
-                        </select>
-                    </div>
-                    <div class="filter-item" id="elo-scope-wrap" hidden>
-                        <label for="elo-scope-filter">Tipo de Elo</label>
-                        <select id="elo-scope-filter">
-                            <option value="players">Jogadores</option>
-                            <option value="clans">Clãs</option>
-                        </select>
-                    </div>
-                    <div class="filter-item" id="season-filter-wrap" hidden>
-                        <label for="season-filter">Temporada</label>
-                        <select id="season-filter">
-                            <option value="current">Temporada atual</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="ranked-season-status" class="ranked-season-status" hidden></div>
+                <div id="alltime-status" class="alltime-status" hidden></div>
             </div>
 
         </section>

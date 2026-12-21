@@ -1359,6 +1359,9 @@ function calcularRanking(
     nome:
         p.nome,
 
+    discordId:
+        p.discordId ? String(p.discordId) : "",
+
     cargos: getPlayerCargos(p),
 
     dispositivo:
@@ -1401,6 +1404,8 @@ function calcularRanking(
 
             player.cargos = [...new Set([...(player.cargos || []), ...getPlayerCargos(p)])];
             if (getStatus(p) === "inactive") player.status = "inactive";
+            // Alguns registros antigos não têm discordId: usa o primeiro que aparecer.
+            if (!player.discordId && p.discordId) player.discordId = String(p.discordId);
 
             if (
                 (!player.discordTag || player.discordTag === "none") &&
@@ -3236,6 +3241,17 @@ function prepararFiltrosExtras() {
 prepararFiltrosExtras();
 
 /* =========================================
+   DISPOSITIVO (mobile, pc ou controller)
+   Aceita os nomes em português e os valores antigos do banco.
+========================================= */
+function bmcDeviceKey(value) {
+    const v = String(value || "").trim().toLowerCase();
+    if (/(^|[^a-z])(pc|computador|desktop|windows)([^a-z]|$)/.test(v)) return "pc";
+    if (/controle|controller|gamepad|console|joystick/.test(v)) return "controller";
+    return "mobile";
+}
+
+/* =========================================
    ESTATÍSTICAS
 ========================================= */
 
@@ -3263,6 +3279,18 @@ function atualizarStatusStats() {
 
     if (ativosEl) ativosEl.textContent = jogadores.size - inativos;
     if (inativosEl) inativosEl.textContent = inativos;
+
+    // Contadores por dispositivo: jogadores únicos que têm algum registro em PC ou Controle.
+    const porDispositivo = { pc: new Set(), controller: new Set() };
+    players.forEach(p => {
+        if (!p.nome || !p.modo || !p.tier || !MODOS.includes(p.modo)) return;
+        const dispositivo = bmcDeviceKey(p.dispositivo);
+        if (porDispositivo[dispositivo]) porDispositivo[dispositivo].add(normalizarNick(p.nome));
+    });
+    const pcEl = document.getElementById("pc-count");
+    const controleEl = document.getElementById("controller-count");
+    if (pcEl) pcEl.textContent = porDispositivo.pc.size;
+    if (controleEl) controleEl.textContent = porDispositivo.controller.size;
 
 }
 
@@ -3476,7 +3504,11 @@ function abrirPlayerModal(
     const tierMedia = calcularTierMedia(modoTiersPerfil);
     const totalModosComTier = Object.values(modoTiersPerfil)
         .filter(tier => getPoints(tier) > 0).length;
-    const perfil = bmcRankedProfiles.find(item => String(item.id) === String(player.discordId || ""))?.data || {};
+    // Testes e comps ficam no perfil do Discord. Procura pelo ID e, se o registro não tiver ID, pelo Nick.
+    const perfil = (
+        bmcProfiles.find(item => player.discordId && String(item.id) === String(player.discordId)) ||
+        bmcProfiles.find(item => normalizarNick(item.data?.nick || item.data?.nickLower) === normalizarNick(player.nome))
+    )?.data || {};
     const compsVencidas = Number(perfil.compsVencidas || 0);
     const compsPerdidas = Number(perfil.compsPerdidas || 0);
     const testesPassados = Number(perfil.testesPassados || 0);
@@ -3556,7 +3588,6 @@ function abrirPlayerModal(
             <div class="bmc-profile-stats-grid">
                 <article class="bmc-profile-stat tournament-stat"><span class="bmc-profile-stat-icon">🏆</span><span class="bmc-profile-stat-label">Torneios vencidos</span><strong>${torneiosVencidos}</strong></article>
                 <article class="bmc-profile-stat comp-stat"><span class="bmc-profile-stat-icon">⚔</span><span class="bmc-profile-stat-label">Comps W/L</span><strong>${compsVencidas}<small> / ${compsPerdidas}</small></strong></article>
-                <article class="bmc-profile-stat test-stat"><span class="bmc-profile-stat-icon">✓</span><span class="bmc-profile-stat-label">Tests passados</span><strong>${testesPassados}</strong></article>
                 <article class="bmc-profile-stat test-fail-stat"><span class="bmc-profile-stat-icon">▤</span><span class="bmc-profile-stat-label">Tests P/R</span><strong>${testesPassados}<small> / ${testesReprovados}</small></strong></article>
             </div>
             <p class="bmc-profile-legend">W = Win · L = Lose · P = Passou · R = Reprovado</p>
@@ -3619,7 +3650,6 @@ function fecharPlayerModal() {
 
     modal.classList.remove(
         "active",
-        "modal-ranked-open"
     );
 
 
@@ -3718,60 +3748,22 @@ console.log(
 
 
 /* =====================================================
-   BMC RANKED — TEMPORADAS (integrado sem alterar o score de tiers)
+   FILTROS DE PERÍODO (Atual / ALL TIME) E PERFIS
 ===================================================== */
-const BMC_RANKED_MODES = {
-    skywars: "SkyWars",
-    bedfight: "BedFight",
-    builduhc: "Build UHC",
-    nodebuff: "NodeBuff"
-};
 const BMC_TIER_MODE_OPTIONS = ["BedFight", "Build UHC", "Mid Fight", "NodeBuff", "SkyWars", "Sumo", "Survival Games"];
-const BMC_DIVISIONS = [
-    { name: "Bronze IV", min: 0 }, { name: "Bronze III", min: 800 },
-    { name: "Bronze II", min: 900 }, { name: "Bronze I", min: 1000 },
-    { name: "Prata IV", min: 1100 }, { name: "Prata III", min: 1200 },
-    { name: "Prata II", min: 1300 }, { name: "Prata I", min: 1400 },
-    { name: "Ouro IV", min: 1500 }, { name: "Ouro III", min: 1600 },
-    { name: "Ouro II", min: 1700 }, { name: "Ouro I", min: 1800 },
-    { name: "Platina IV", min: 1900 }, { name: "Platina III", min: 2000 },
-    { name: "Platina II", min: 2100 }, { name: "Platina I", min: 2200 },
-    { name: "Diamante IV", min: 2300 }, { name: "Diamante III", min: 2400 },
-    { name: "Diamante II", min: 2500 }, { name: "Diamante I", min: 2600 },
-    { name: "Elite", min: 2700 }
-];
-let bmcRankedProfiles = [];
-let bmcClanRecords = [];
-let bmcClanRecordsReady = false;
-let bmcEloScope = "players";
+let bmcProfiles = [];
 let bmcTournamentRecords = [];
-let bmcRankedSeasons = [];
-let bmcSelectedSeasonDoc = "current";
-let bmcCurrentSeason = null;
-let bmcSeasonDataReady = false;
-let bmcRankedProfilesReady = false;
 let bmcRankingType = "tiers";
 let bmcRankingPeriod = "current";
 
-const rankingTypeFilter = document.getElementById("ranking-type-filter");
 const rankingPeriodFilter = document.getElementById("ranking-period-filter");
 const rankingPeriodWrap = document.getElementById("ranking-period-wrap");
-const seasonFilter = document.getElementById("season-filter");
-const seasonFilterWrap = document.getElementById("season-filter-wrap");
-const seasonStatus = document.getElementById("ranked-season-status");
-const eloScopeFilter = document.getElementById("elo-scope-filter");
-const eloScopeWrap = document.getElementById("elo-scope-wrap");
-
+const seasonStatus = document.getElementById("alltime-status");
 function bmcToDate(value) {
     if (!value) return null;
     if (typeof value.toDate === "function") return value.toDate();
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function bmcDivision(elo) {
-    const value = Number(elo) || 0;
-    return [...BMC_DIVISIONS].reverse().find(item => value >= item.min)?.name || "Bronze IV";
 }
 
 function bmcDevice(profile) {
@@ -3781,277 +3773,21 @@ function bmcDevice(profile) {
     return "mobile";
 }
 
-function bmcSeasonLabel(season) {
-    return season?.name || `Temporada ${season?.number || "?"}`;
-}
-
-function bmcRefreshSeasonStatus() {
-    if (!seasonStatus) return;
-    const season = bmcSelectedSeasonDoc === "current"
-        ? bmcCurrentSeason
-        : bmcRankedSeasons.find(item => item.docId === bmcSelectedSeasonDoc)?.data;
-    if (!season) {
-        seasonStatus.hidden = true;
-        return;
-    }
-    seasonStatus.hidden = false;
-    const start = bmcToDate(season.startedAt);
-    const end = bmcToDate(season.endsAt);
-    const completed = season.status === "completed";
-    let timing = completed ? "Temporada encerrada" : "Temporada ativa";
-    if (!completed && end) {
-        const remaining = Math.max(0, end.getTime() - Date.now());
-        const days = Math.floor(remaining / 86400000);
-        const hours = Math.floor((remaining % 86400000) / 3600000);
-        timing = remaining <= 0 ? "Encerramento pendente de processamento" : `Termina em ${days}d ${hours}h`;
-    }
-    seasonStatus.innerHTML = `<strong>${bmcSeasonLabel(season)}</strong><span>${timing}</span>${start ? `<span>Início: ${start.toLocaleDateString("pt-BR")}</span>` : ""}${end ? `<span>Fim: ${end.toLocaleDateString("pt-BR")}</span>` : ""}`;
-}
-
-function bmcPopulateSeasonFilter() {
-    if (!seasonFilter) return;
-    const previous = bmcSelectedSeasonDoc;
-    const seasons = [...bmcRankedSeasons].sort((a, b) => {
-        const na = Number(a.data?.number) || 0;
-        const nb = Number(b.data?.number) || 0;
-        return nb - na;
-    });
-    seasonFilter.innerHTML = "";
-    const currentOption = document.createElement("option");
-    currentOption.value = "current";
-    currentOption.textContent = bmcSeasonLabel(bmcCurrentSeason || { number: 1 });
-    seasonFilter.appendChild(currentOption);
-    seasons.forEach(item => {
-        if (item.docId === "current") return;
-        const option = document.createElement("option");
-        option.value = item.docId;
-        option.textContent = `${bmcSeasonLabel(item.data)}${item.data?.status === "completed" ? " (encerrada)" : ""}`;
-        seasonFilter.appendChild(option);
-    });
-    const valid = [...seasonFilter.options].some(option => option.value === previous);
-    bmcSelectedSeasonDoc = valid ? previous : "current";
-    seasonFilter.value = bmcSelectedSeasonDoc;
-}
-
-function bmcBuildEloRanking() {
-    const season = bmcSelectedSeasonDoc === "current"
-        ? bmcCurrentSeason
-        : bmcRankedSeasons.find(item => item.docId === bmcSelectedSeasonDoc)?.data;
-    if (!season) return [];
-    const modeSelect = document.getElementById("mode-filter");
-    const selectedMode = modeSelect?.value || "overall";
-    const result = [];
-
-    bmcRankedProfiles.forEach(profileDoc => {
-        const profile = profileDoc.data || {};
-        const nick = String(profile.nick || profile.minecraftNick || "").trim();
-        if (!nick) return;
-        const device = bmcDevice(profile);
-        if (filtroBusca && !nick.toLowerCase().includes(filtroBusca.toLowerCase())) return;
-
-        const relevantModes = selectedMode === "overall" ? Object.keys(BMC_RANKED_MODES) : [selectedMode];
-        const values = [];
-        const modeScores = {};
-        relevantModes.forEach(mode => {
-            if (!BMC_RANKED_MODES[mode]) return;
-            const modeValues = [];
-            [1, 2, 3].forEach(format => {
-                const value = profile[`rankedElo_${season.id}_${mode}_${format}`];
-                if (value !== undefined && value !== null && Number.isFinite(Number(value))) {
-                    modeValues.push(Number(value));
-                    values.push(Number(value));
-                }
-            });
-            if (modeValues.length) modeScores[mode] = Math.round(modeValues.reduce((a, b) => a + b, 0) / modeValues.length);
-        });
-        if (!values.length) return;
-        const elo = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
-        result.push({
-            id: profileDoc.id,
-            discordId: profileDoc.id,
-            nome: nick,
-            dispositivo: device,
-            elo,
-            score: elo,
-            division: bmcDivision(elo),
-            modeScores,
-            modos: new Set(Object.keys(modeScores)),
-            modoTiers: {},
-            status: "active",
-            rankedProfile: profile,
-            rankedSeason: season
-        });
-    });
-    return result.sort((a, b) => b.elo - a.elo || a.nome.localeCompare(b.nome, "pt-BR"));
-}
-
-
-function bmcBuildClanEloRanking() {
-    const season = bmcSelectedSeasonDoc === "current"
-        ? bmcCurrentSeason
-        : bmcRankedSeasons.find(item => item.docId === bmcSelectedSeasonDoc)?.data;
-    if (!season) return [];
-    const selectedMode = document.getElementById("mode-filter")?.value || "overall";
-    const rows = [];
-    bmcClanRecords.forEach(record => {
-        const clan = record.data || {};
-        if (clan.status === "deleted" || clan.status === "inactive") return;
-        const name = String(clan.name || clan.tag || "").trim();
-        if (!name || (filtroBusca && !name.toLowerCase().includes(filtroBusca.toLowerCase()))) return;
-        const modes = selectedMode === "overall" ? Object.keys(BMC_RANKED_MODES) : [selectedMode];
-        const values = [], modeScores = {};
-        modes.forEach(mode => {
-            if (!BMC_RANKED_MODES[mode]) return;
-            const modeValues = [1,2,3].map(format => clan[`clanElo_${season.id}_${mode}_${format}`])
-                .filter(value => value !== undefined && value !== null && Number.isFinite(Number(value)))
-                .map(Number);
-            if (modeValues.length) {
-                modeScores[mode] = Math.round(modeValues.reduce((a,b)=>a+b,0)/modeValues.length);
-                values.push(...modeValues);
-            }
-        });
-        if (!values.length) return;
-        const elo = Math.round(values.reduce((a,b)=>a+b,0)/values.length);
-        rows.push({ id: record.id, nome: name, tag: String(clan.tag || ""), elo,
-            division: bmcDivision(elo), modeScores, memberCount: Array.isArray(clan.members) ? clan.members.length : 0,
-            imageUrl: typeof clan.imageUrl === "string" ? clan.imageUrl : "" });
-    });
-    return rows.sort((a,b)=>b.elo-a.elo || a.nome.localeCompare(b.nome,"pt-BR"));
-}
-
-function bmcRenderClanEloRanking(ranking) {
-    const top = document.getElementById("top-three-container");
-    const list = document.getElementById("leaderboard-list");
-    if (!top || !list) return;
-    top.innerHTML = ""; list.innerHTML = "";
-    ranking.slice(0,3).forEach((clan,index) => {
-        const card = document.createElement("div");
-        card.className = `top-card place-${index+1}`;
-        const image = clan.imageUrl ? `<img src="${clan.imageUrl}" class="top-avatar" alt="">` : `<div class="top-avatar clan-placeholder">${clan.nome.slice(0,1).toUpperCase()}</div>`;
-        card.innerHTML = `<div class="top-medal">#${index+1}</div>${image}<h2>${clan.nome}</h2><p>${clan.memberCount} membros</p><span>${clan.elo} Elo · ${clan.division}</span>`;
-        top.appendChild(card);
-    });
-    if (!ranking.length) {
-        list.innerHTML = '<p class="no-players">Nenhum Clã possui Elo registrado nesta temporada para os filtros selecionados.</p>';
-        return;
-    }
-    ranking.forEach((clan,index) => {
-        const card = document.createElement("div");
-        card.className = `ranking-card division-${bmcDivisionClass(clan.division)}`;
-        const details = Object.entries(clan.modeScores).map(([mode,elo])=>`<span class="ranked-mode-chip">${BMC_RANKED_MODES[mode]}: ${elo}</span>`).join("");
-        const image = clan.imageUrl ? `<img src="${clan.imageUrl}" class="ranking-avatar" alt="">` : `<div class="ranking-avatar clan-placeholder">${clan.nome.slice(0,1).toUpperCase()}</div>`;
-        card.innerHTML = `<div class="ranking-position">#${index+1}</div>${image}<div class="ranking-info"><div class="ranking-name">${clan.nome}${clan.tag ? ` [${clan.tag}]` : ""}</div><div class="ranking-device">${clan.memberCount} membros</div><div class="ranking-modes">${clan.division}</div><div class="ranked-mode-scores">${details}</div></div><div class="ranking-tier ranked-division">${clan.division}</div><div class="ranking-points">${clan.elo}<br><small>Elo</small></div>`;
-        list.appendChild(card);
-    });
-}
-
-function bmcRenderEloRanking(ranking) {
-    const topContainer = document.getElementById("top-three-container");
-    const listContainer = document.getElementById("leaderboard-list");
-    if (!topContainer || !listContainer) return;
-    topContainer.innerHTML = "";
-    listContainer.innerHTML = "";
-    ranking.slice(0, 3).forEach((player, index) => {
-        const card = document.createElement("div");
-        card.className = `top-card place-${index + 1}`;
-        card.innerHTML = `<div class="top-medal">#${index + 1}</div><img src="${getPlayerAvatar({ nome: player.nome }, 120)}" class="top-avatar" alt="${player.nome}"><h2>${player.nome}</h2><span>${player.elo} Elo · ${player.division}</span>`;
-        card.classList.add("ranked-player-clickable", `division-${bmcDivisionClass(player.division)}`);
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.setAttribute("aria-label", `Ver perfil Ranked de ${player.nome}`);
-        card.addEventListener("click", () => bmcOpenRankedPlayer(player));
-        card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); bmcOpenRankedPlayer(player); } });
-        topContainer.appendChild(card);
-    });
-    if (!ranking.length) {
-        listContainer.innerHTML = '<p class="no-players">Nenhum jogador tem Elo registrado nesta temporada para os filtros selecionados.</p>';
-        return;
-    }
-    ranking.forEach((player, index) => {
-        const card = document.createElement("div");
-        card.className = `ranking-card rank-${index + 1} ranked-player-clickable division-${bmcDivisionClass(player.division)}`;
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.setAttribute("aria-label", `Ver perfil Ranked de ${player.nome}`);
-        const modeDetails = Object.entries(player.modeScores).map(([mode, elo]) => `<span class="ranked-mode-chip">${BMC_RANKED_MODES[mode]}: ${elo}</span>`).join("");
-        card.innerHTML = `<div class="ranking-position">#${index + 1}</div><img src="${getPlayerAvatar({ nome: player.nome }, 100)}" class="ranking-avatar" alt="${player.nome}"><div class="ranking-info"><div class="ranking-name">${player.nome}</div><div class="ranking-modes">${player.division}</div><div class="ranked-mode-scores">${modeDetails}</div></div><div class="ranking-tier ranked-division">${player.division}</div><div class="ranking-points">${player.elo}<br><small>Elo</small></div>`;
-        const avatar = card.querySelector("img");
-        avatar.addEventListener("error", () => { avatar.onerror = null; avatar.src = `https://minotar.net/avatar/${encodeURIComponent(player.nome)}/100`; });
-        card.addEventListener("click", () => bmcOpenRankedPlayer(player));
-        card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); bmcOpenRankedPlayer(player); } });
-        listContainer.appendChild(card);
-    });
-}
-
-function bmcDivisionClass(division) {
-    return String(division || "bronze-iv").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function bmcOpenRankedPlayer(player) {
-    const modal = document.getElementById("player-modal");
-    const body = document.getElementById("player-modal-body");
-    if (!modal || !body) return;
-    const profile = player.rankedProfile || {};
-    const season = player.rankedSeason || bmcCurrentSeason || {};
-    const avatar = getPlayerAvatar({ nome: player.nome }, 150);
-    const formatNames = { 1: "1v1", 2: "2v2", 3: "3v3" };
-    const modeSections = Object.entries(BMC_RANKED_MODES).map(([mode, label]) => {
-        const formats = [1, 2, 3].map(format => {
-            const raw = profile[`rankedElo_${season.id}_${mode}_${format}`];
-            const elo = raw === undefined || raw === null || !Number.isFinite(Number(raw)) ? null : Math.round(Number(raw));
-            const division = elo === null ? "Sem ranking" : bmcDivision(elo);
-            return `<div class="ranked-format-card ${elo === null ? "is-unranked" : `division-${bmcDivisionClass(division)}`}" >
-                <span class="ranked-format-name">${formatNames[format]}</span>
-                <strong>${elo === null ? "—" : `${elo} Elo`}</strong>
-                <span class="ranked-format-division">${division}</span>
-            </div>`;
-        }).join("");
-        const modeValues = [1,2,3].map(format => profile[`rankedElo_${season.id}_${mode}_${format}`]).filter(v => v !== undefined && v !== null && Number.isFinite(Number(v))).map(Number);
-        const modeAverage = modeValues.length ? Math.round(modeValues.reduce((a,b)=>a+b,0)/modeValues.length) : null;
-        return `<section class="ranked-profile-mode">
-            <div class="ranked-profile-mode-heading"><h3>${label}</h3><span class="ranked-mode-average ${modeAverage === null ? "is-unranked" : `division-${bmcDivisionClass(bmcDivision(modeAverage))}`}">${modeAverage === null ? "Sem Elo" : `${modeAverage} Elo · ${bmcDivision(modeAverage)}`}</span></div>
-            <div class="ranked-format-grid">${formats}</div>
-        </section>`;
-    }).join("");
-    body.innerHTML = `<div class="ranked-profile-modal division-${bmcDivisionClass(player.division)}">
-        <div class="ranked-profile-header"><img class="modal-player-avatar" src="${avatar}" alt="Skin de ${player.nome}"><div class="ranked-profile-title"><span class="ranked-profile-eyebrow">BMC RANKED · ${bmcSeasonLabel(season)}</span><h2>${player.nome}</h2></div></div>
-        <div class="ranked-profile-overall"><span>Elo geral</span><strong>${player.elo}</strong><span class="ranked-division-badge division-${bmcDivisionClass(player.division)}">${player.division}</span></div>
-        <div class="ranked-profile-modes"><h3>Desempenho por modo</h3>${modeSections}</div>
-        <p class="ranked-profile-footnote">Os valores mostram o Elo salvo em cada formato nesta temporada.</p>
-    </div>`;
-    const img = body.querySelector(".modal-player-avatar");
-    img?.addEventListener("error", () => { img.onerror = null; img.src = `https://minotar.net/avatar/${encodeURIComponent(player.nome)}/150`; });
-    modal.classList.add("active", "modal-ranked-open");
-    document.body.classList.add("modal-open");
-}
-
-function bmcRenderEloStats(ranking) {
-    const total = document.getElementById("total-players");
-    if (total) total.textContent = ranking.length;
-    atualizarStatusStats();
-}
-
 function bmcUpdateModeOptions() {
     const select = document.getElementById("mode-filter");
     if (!select) return;
     const selected = select.value;
-    if (bmcRankingType === "elo") {
-        select.innerHTML = '<option value="overall">Overall Ranked</option>' + Object.entries(BMC_RANKED_MODES).map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
-        select.value = BMC_RANKED_MODES[selected] ? selected : "overall";
-        filtroModo = select.value;
-    } else {
-        select.innerHTML = '<option value="overall">Overall</option>' + BMC_TIER_MODE_OPTIONS.map(mode => `<option value="${mode}">${mode}</option>`).join("");
-        select.value = BMC_TIER_MODE_OPTIONS.includes(selected) || selected === "overall" ? selected : "overall";
-        filtroModo = select.value;
-    }
+    select.innerHTML = '<option value="overall">Overall</option>' + BMC_TIER_MODE_OPTIONS.map(mode => `<option value="${mode}">${mode}</option>`).join("");
+    select.value = BMC_TIER_MODE_OPTIONS.includes(selected) || selected === "overall" ? selected : "overall";
+    filtroModo = select.value;
 }
 
 
 /* =====================================================
    ALL TIME — ranking histórico da BMC
    Lê as listas publicadas pela staff no bot
-   (coleção bmcAllTimeRankings). É independente das
-   temporadas Ranked e do ranking atual.
+   (coleção bmcAllTimeRankings). É independente do
+   ranking atual.
    Pontuação: mesma fórmula nova (Math.ceil(soma / 7)).
    Máximo de 15 jogadores por lista.
 ===================================================== */
@@ -4173,17 +3909,14 @@ function bmcRenderAllTime() {
     }
     if (seasonStatus) {
         seasonStatus.hidden = false;
-        seasonStatus.innerHTML = `<strong>ALL TIME</strong><span>Ranking histórico da BMC • até ${BMC_ALL_TIME_MAX} jogadores</span><span>Não depende da temporada atual</span>`;
+        seasonStatus.innerHTML = `<strong>ALL TIME</strong><span>Ranking histórico da BMC • até ${BMC_ALL_TIME_MAX} jogadores</span>`;
     }
 }
 
 const bmcOriginalAplicarFiltros = aplicarFiltros;
 aplicarFiltros = function() {
-    if (rankingTypeFilter && rankingTypeFilter.value === "tiers" && rankingPeriodFilter && rankingPeriodFilter.value === "alltime") {
-        bmcRankingType = "tiers";
+    if (rankingPeriodFilter && rankingPeriodFilter.value === "alltime") {
         bmcRankingPeriod = "alltime";
-        if (eloScopeWrap) eloScopeWrap.hidden = true;
-        if (seasonFilterWrap) seasonFilterWrap.hidden = true;
         bmcToggleTierOnlyFilters(true);
         const title = document.querySelector(".top-three .section-title");
         if (title) title.textContent = "Top 3 ALL TIME";
@@ -4198,42 +3931,8 @@ aplicarFiltros = function() {
         return;
     }
     bmcToggleTierOnlyFilters(false);
-    bmcRankingPeriod = rankingPeriodFilter?.value === "alltime" ? "alltime" : "current";
-    if (rankingPeriodWrap) rankingPeriodWrap.hidden = !!(rankingTypeFilter && rankingTypeFilter.value === "elo");
-    if (rankingTypeFilter && rankingTypeFilter.value === "elo") {
-        bmcRankingType = "elo";
-        if (seasonFilterWrap) seasonFilterWrap.hidden = false;
-        bmcRefreshSeasonStatus();
-        if (!bmcSeasonDataReady || !bmcRankedProfilesReady) {
-            const list = document.getElementById("leaderboard-list");
-            if (list) list.innerHTML = '<p class="no-players">Carregando dados da BMC Ranked...</p>';
-            return;
-        }
-        if (eloScopeWrap) eloScopeWrap.hidden = false;
-        if (bmcEloScope === "clans") {
-            if (!bmcClanRecordsReady) {
-                const list = document.getElementById("leaderboard-list");
-                if (list) list.innerHTML = '<p class="no-players">Carregando ranking dos Clãs...</p>';
-                return;
-            }
-            const clanRanking = bmcBuildClanEloRanking();
-            bmcRenderEloStats(clanRanking);
-            bmcRenderClanEloRanking(clanRanking);
-        } else {
-            const ranking = bmcBuildEloRanking();
-            bmcRenderEloStats(ranking);
-            bmcRenderEloRanking(ranking);
-        }
-        const title = document.querySelector(".top-three .section-title");
-        if (title) title.textContent = bmcEloScope === "clans" ? "Top 3 Clãs • Ranked Elo" : "Top 3 Ranked Elo";
-        const listTitle = document.querySelector(".players-list .section-title");
-        if (listTitle) listTitle.textContent = bmcEloScope === "clans" ? "Ranking de Clãs" : "Ranking Ranked Elo";
-        return;
-    }
-    bmcRankingType = "tiers";
+    bmcRankingPeriod = "current";
     if (rankingPeriodWrap) rankingPeriodWrap.hidden = false;
-    if (eloScopeWrap) eloScopeWrap.hidden = true;
-    if (seasonFilterWrap) seasonFilterWrap.hidden = true;
     if (seasonStatus) seasonStatus.hidden = true;
     const title = document.querySelector(".top-three .section-title");
     if (title) title.textContent = "Top 3 Players";
@@ -4242,14 +3941,6 @@ aplicarFiltros = function() {
     return bmcOriginalAplicarFiltros();
 };
 
-if (rankingTypeFilter) {
-    rankingTypeFilter.addEventListener("change", () => {
-        bmcRankingType = rankingTypeFilter.value;
-        bmcUpdateModeOptions();
-        if (rankingPeriodWrap) rankingPeriodWrap.hidden = rankingTypeFilter.value === "elo";
-        aplicarFiltros();
-    });
-}
 if (rankingPeriodFilter) {
     rankingPeriodFilter.value = "current";
     rankingPeriodFilter.addEventListener("change", () => {
@@ -4257,25 +3948,10 @@ if (rankingPeriodFilter) {
         aplicarFiltros();
     });
 }
-if (eloScopeFilter) {
-    eloScopeFilter.addEventListener("change", () => {
-        bmcEloScope = eloScopeFilter.value === "clans" ? "clans" : "players";
-        aplicarFiltros();
-    });
-}
-if (seasonFilter) {
-    seasonFilter.addEventListener("change", () => {
-        bmcSelectedSeasonDoc = seasonFilter.value;
-        bmcRefreshSeasonStatus();
-        aplicarFiltros();
-    });
-}
-
+// Perfis do Discord: testes passados/reprovados e comps vencidas/perdidas aparecem no perfil do jogador.
 onSnapshot(collection(db, "profiles"), snapshot => {
-    bmcRankedProfiles = snapshot.docs.map(item => ({ id: item.id, data: item.data() || {} }));
-    bmcRankedProfilesReady = true;
-    if (bmcRankingType === "elo") aplicarFiltros();
-}, error => console.error("Erro ao carregar perfis Ranked:", error));
+    bmcProfiles = snapshot.docs.map(item => ({ id: item.id, data: item.data() || {} }));
+}, error => console.error("Erro ao carregar perfis:", error));
 
 // Histórico de torneios: a coleção e os campos seguem o bot BMC V2.
 onSnapshot(collection(db, "bmcTournaments"), snapshot => {
@@ -4284,15 +3960,6 @@ onSnapshot(collection(db, "bmcTournaments"), snapshot => {
         // O próximo clique no jogador sempre abrirá o perfil com os dados atualizados.
     }
 }, error => console.error("Erro ao carregar histórico de torneios:", error));
-
-onSnapshot(collection(db, "clans"), snapshot => {
-    bmcClanRecords = snapshot.docs.map(item => ({ id: item.id, data: item.data() || {} }));
-    bmcClanRecordsReady = true;
-    if (bmcRankingType === "elo" && bmcEloScope === "clans") aplicarFiltros();
-}, error => {
-    console.error("Erro ao carregar Clãs:", error);
-    bmcClanRecordsReady = true;
-});
 
 // ALL TIME: listas históricas publicadas pelo bot. Exige leitura pública em bmcAllTimeRankings nas regras do Firestore.
 onSnapshot(collection(db, "bmcAllTimeRankings"), snapshot => {
@@ -4306,37 +3973,21 @@ onSnapshot(collection(db, "bmcAllTimeRankings"), snapshot => {
     if (bmcRankingType === "tiers" && rankingPeriodFilter?.value === "alltime") aplicarFiltros();
 });
 
-onSnapshot(collection(db, "rankedSeasons"), snapshot => {
-    bmcRankedSeasons = snapshot.docs.map(item => ({ docId: item.id, data: item.data() || {} }));
-    const currentDoc = bmcRankedSeasons.find(item => item.docId === "current");
-    bmcCurrentSeason = currentDoc?.data || null;
-    bmcSeasonDataReady = true;
-    bmcPopulateSeasonFilter();
-    bmcRefreshSeasonStatus();
-    if (bmcRankingType === "elo") aplicarFiltros();
-}, error => {
-    console.error("Erro ao carregar temporadas Ranked:", error);
-    bmcSeasonDataReady = true;
-    bmcRefreshSeasonStatus();
-});
-
-/* Estilos auxiliares da seção Ranked */
-const bmcRankedStyle = document.createElement("style");
-bmcRankedStyle.textContent = `
-.bmc-extra-filters{margin-top:14px;display:flex;gap:14px;flex-wrap:wrap}
-.ranked-season-status{margin:16px auto 0;padding:12px 16px;border:1px solid rgba(54,207,10,.25);border-radius:12px;background:rgba(54,207,10,.06);display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--text-color,#e5e7eb);font-size:13px}
-.ranked-season-status[hidden],#season-filter-wrap[hidden]{display:none!important}
-.ranked-season-status strong{color:#36cf0a}.ranked-mode-scores{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.ranked-mode-chip{font-size:11px;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.06);color:#d1d5db}.ranked-division{font-size:11px;max-width:90px;text-align:center}.ranking-points small{font-size:10px;opacity:.75}
+/* Estilos auxiliares (aviso do ALL TIME) */
+const bmcNoticeStyle = document.createElement("style");
+bmcNoticeStyle.textContent = `
+.alltime-status{margin:16px auto 0;padding:12px 16px;border:1px solid rgba(54,207,10,.25);border-radius:12px;background:rgba(54,207,10,.06);display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--text-color,#e5e7eb);font-size:13px}
+.alltime-status[hidden]{display:none!important}
+.alltime-status strong{color:#36cf0a}
 `;
-document.head.appendChild(bmcRankedStyle);
-console.log("BMC Ranked seasons connected to the leaderboard.");
+document.head.appendChild(bmcNoticeStyle);
 
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         const modal = document.getElementById("player-modal");
         if (modal?.classList.contains("active")) {
-            modal.classList.remove("active", "modal-ranked-open");
+            modal.classList.remove("active");
             document.body.classList.remove("modal-open");
         }
     }
@@ -4344,7 +3995,6 @@ document.addEventListener("keydown", event => {
 
 
 // Estado inicial explícito: abrir sempre em Tiers, período Atual e jogadores Ativos.
-if (rankingTypeFilter) rankingTypeFilter.value = "tiers";
 if (rankingPeriodFilter) rankingPeriodFilter.value = "current";
 if (rankingPeriodWrap) rankingPeriodWrap.hidden = false;
 const statusFilterInicial = document.getElementById("status-filter");

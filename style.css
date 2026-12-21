@@ -3451,3 +3451,11 @@ input[type="file"]{
         border-color: rgba(34,197,94,.5);
     }
 }
+
+/* =========================================
+   NOTÍCIAS: preserva as quebras de linha do texto (listas de adições, remoções e alterações das atualizações)
+========================================= */
+.bmc-page-content {
+    white-space: pre-line;
+    line-height: 1.65;
+}
