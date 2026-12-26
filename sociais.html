@@ -38,10 +38,12 @@
         rel="stylesheet"
     >
 
+    <link rel="stylesheet" href="theme.css">
 </head>
 
 
 <body>
+<div class="bg-fx" aria-hidden="true"></div>
 
 
 <!-- =====================================
@@ -81,8 +83,7 @@
         <!-- NAVEGAÇÃO -->
 
         <nav>
-                <a href="index.html">Início</a>
-                <a href="leaderboard.html">Ranking</a>
+                <a href="index.html">Ranking</a>
                 <a href="torneios.html">Torneios</a>
                 <a href="noticias.html">Notícias</a>
                 <a href="sociais.html" class="active">Sociais</a>
@@ -242,7 +243,7 @@
             <p>Conheça os membros responsáveis pelos testes e pela avaliação competitiva dos jogadores.</p>
         </div>
         <div class="testers-grid" id="bmc-testers-grid" aria-live="polite">
-            <p class="bmc-testers-state">Carregando testers...</p>
+            <p class="bmc-testers-state"><span class="bmc-loading" role="status">Carregando testers<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></p>
         </div>
     </div>
 </section>
@@ -286,7 +287,6 @@
                     <p>Você pode selecionar mais de um modo.</p>
                     <div class="tester-mode-options">
                         <label><input type="checkbox" name="modes" value="BedFight"> <span>BedFight</span></label>
-                        <label><input type="checkbox" name="modes" value="Boxing"> <span>Boxing</span></label>
                         <label><input type="checkbox" name="modes" value="Build UHC"> <span>Build UHC</span></label>
                         <label><input type="checkbox" name="modes" value="Mid Fight"> <span>Mid Fight</span></label>
                         <label><input type="checkbox" name="modes" value="NodeBuff"> <span>NodeBuff</span></label>
@@ -375,34 +375,10 @@
 
 
         <div class="footer-links">
-
-            <a href="index.html">
-
-                Home
-
-            </a>
-
-
-            <a href="leaderboard.html">
-
-                Leaderboard
-
-            </a>
-
-
-            <a href="sociais.html">
-
-                Sociais
-
-            </a>
-
-
-            <a href="staff.html">
-
-                Staff
-
-            </a>
-
+            <a href="index.html">Ranking</a>
+            <a href="torneios.html">Torneios</a>
+            <a href="noticias.html">Notícias</a>
+            <a href="staff.html">Equipe</a>
         </div>
 
     </div>

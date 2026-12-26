@@ -12,6 +12,7 @@
 
     <!-- Se o staff.html estiver dentro da pasta pages -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="theme.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +26,7 @@
 </head>
 
 <body>
+<div class="bg-fx" aria-hidden="true"></div>
 
     <!-- ================= NAVBAR ================= -->
 
@@ -47,8 +49,7 @@
             </a>
 
             <nav>
-                <a href="index.html">Início</a>
-                <a href="leaderboard.html">Ranking</a>
+                <a href="index.html">Ranking</a>
                 <a href="torneios.html">Torneios</a>
                 <a href="noticias.html">Notícias</a>
                 <a href="sociais.html">Sociais</a>
@@ -100,7 +101,7 @@
                 <input
                     type="password"
                     id="senha"
-                    placeholder="Password"
+                    placeholder="Senha"
                     required
                 >
 
@@ -135,7 +136,7 @@
                 </h1>
 
                 <p>
-                    Manage players, tiers and official rankings.
+                    Gerencie jogadores, Tiers e rankings oficiais.
                 </p>
 
             </div>
@@ -174,7 +175,7 @@
 
                     <div class="stat-card">
 
-                        <h2>8</h2>
+                        <h2>7</h2>
 
                         <span>Modos</span>
 
@@ -224,7 +225,6 @@
                         <select id="modo">
 
                             <option>BedFight</option>
-                            <option>Boxing</option>
                             <option>Build UHC</option>
                             <option>Mid Fight</option>
                             <option>NodeBuff</option>
@@ -328,7 +328,8 @@
                     class="players-grid"
                 >
 
-                    <!-- Os cards serão criados pelo Firebase -->
+                    <!-- Os cards serão criados pelo Firebase. Enquanto isso, mostra o indicador de carregamento. -->
+                    <p class="bmc-page-state"><span class="bmc-loading" role="status">Carregando jogadores<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></p>
 
                 </div>
 

@@ -60,6 +60,8 @@ const auth =
 ========================================= */
 
 let players = [];
+let playersRaw = [];            // todos os registros (sem filtro de dispositivo)
+let filtroDispositivo = "todos"; // todos, mobile, pc ou controller
 
 let filtroBusca = "";
 
@@ -139,13 +141,59 @@ const ORDEM_TIER = {
    FIREBASE — CARREGAR PLAYERS
 ========================================= */
 
+/* =========================================
+   TELA DE CARREGAMENTO
+   Fica na frente do ranking até os jogadores chegarem do Firebase.
+========================================= */
+
+const bmcLoaderStart = Date.now();
+const bmcLoaderSlow = setTimeout(() => {
+    const hint = document.getElementById("bmc-loader-hint");
+    if (hint) { hint.hidden = false; hint.textContent = "Está demorando mais que o normal..."; }
+}, 8000);
+const bmcLoaderFail = setTimeout(() => bmcLoaderError("Não conseguimos carregar o ranking. Verifique sua conexão e tente de novo."), 25000);
+
+function bmcHideLoader() {
+    const loader = document.getElementById("bmc-loader");
+    clearTimeout(bmcLoaderSlow);
+    clearTimeout(bmcLoaderFail);
+    if (!loader || loader.classList.contains("is-hidden")) return;
+    // mostra a tela por pelo menos meio segundo para não "piscar"
+    const wait = Math.max(0, 500 - (Date.now() - bmcLoaderStart));
+    setTimeout(() => {
+        loader.classList.add("is-hidden");
+        document.body.classList.remove("is-loading");
+        setTimeout(() => loader.remove(), 500);
+    }, wait);
+}
+
+function bmcLoaderError(message) {
+    const hint = document.getElementById("bmc-loader-hint");
+    const retry = document.getElementById("bmc-loader-retry");
+    const loader = document.getElementById("bmc-loader");
+    if (!loader || loader.classList.contains("is-hidden")) return;
+    loader.classList.add("has-error");
+    if (hint) { hint.hidden = false; hint.textContent = message; }
+    if (retry) { retry.hidden = false; retry.onclick = () => location.reload(); }
+}
+
+/* =========================================
+   FILTRO DE DISPOSITIVO
+   Mostra só os registros do dispositivo escolhido (Mobile, PC ou Controle).
+========================================= */
+
+function bmcFilterByDevice(list) {
+    if (filtroDispositivo === "todos") return list;
+    return list.filter(p => bmcDeviceKey(p.dispositivo) === filtroDispositivo);
+}
+
 onSnapshot(
 
     collection(db, "players"),
 
     snapshot => {
 
-        players =
+        playersRaw =
             snapshot.docs.map(
                 docSnapshot => ({
 
@@ -157,8 +205,12 @@ onSnapshot(
                 })
             );
 
+        players = bmcFilterByDevice(playersRaw);
+
 
         aplicarFiltros();
+
+        bmcHideLoader();
 
     },
 
@@ -168,6 +220,8 @@ onSnapshot(
             "Erro ao carregar players:",
             error
         );
+
+        bmcLoaderError("Não foi possível carregar o ranking agora. Tente de novo em instantes.");
 
     }
 
@@ -582,7 +636,7 @@ function getPosicaoSalva(
 
        posicoes: {
            BedFight: 1,
-           Boxing: 2
+           Sumo: 2
        }
     */
 
@@ -3263,7 +3317,7 @@ function atualizarStatusStats() {
 
     const jogadores = new Map();
 
-    players.forEach(p => {
+    playersRaw.forEach(p => {
 
         if (!p.nome || !p.modo || !p.tier || !MODOS.includes(p.modo)) return;
 
@@ -3282,7 +3336,7 @@ function atualizarStatusStats() {
 
     // Contadores por dispositivo: jogadores únicos que têm algum registro em PC ou Controle.
     const porDispositivo = { pc: new Set(), controller: new Set() };
-    players.forEach(p => {
+    playersRaw.forEach(p => {
         if (!p.nome || !p.modo || !p.tier || !MODOS.includes(p.modo)) return;
         const dispositivo = bmcDeviceKey(p.dispositivo);
         if (porDispositivo[dispositivo]) porDispositivo[dispositivo].add(normalizarNick(p.nome));
@@ -3896,6 +3950,13 @@ function bmcToggleTierOnlyFilters(hidden) {
         const wrap = document.getElementById(id)?.closest(".filter-item");
         if (wrap) wrap.style.display = hidden ? "none" : "";
     });
+    // Nas listas ALL TIME (montadas pela staff) não existem dispositivo, status nem cargo.
+    ["device-pill", "filters-toggle"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = hidden ? "none" : "";
+    });
+    const panel = document.getElementById("filters-panel");
+    if (panel && hidden) panel.hidden = true;
 }
 
 function bmcRenderAllTime() {
@@ -3924,7 +3985,7 @@ aplicarFiltros = function() {
         if (listTitle) listTitle.textContent = "Ranking ALL TIME";
         if (!bmcAllTimeReady) {
             const list = document.getElementById("leaderboard-list");
-            if (list) list.innerHTML = '<p class="no-players">Carregando ranking ALL TIME...</p>';
+            if (list) list.innerHTML = '<p class="no-players"><span class="bmc-loading" role="status">Carregando ranking ALL TIME<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></p>';
             return;
         }
         bmcRenderAllTime();
@@ -4000,3 +4061,98 @@ if (rankingPeriodWrap) rankingPeriodWrap.hidden = false;
 const statusFilterInicial = document.getElementById("status-filter");
 if (statusFilterInicial) statusFilterInicial.value = "active";
 filtroStatus = "active";
+
+
+/* =========================================
+   CONTROLES DO RANKING
+   Abas de modo, Atual / All Time, Dispositivo e o painel "Filtros".
+   Os campos escondidos (#mode-filter e #ranking-period-filter) continuam sendo a fonte da verdade do restante do código.
+========================================= */
+
+(function bmcSetupControls() {
+
+    const modeSelect = document.getElementById("mode-filter");
+    const tabsWrap = document.getElementById("mode-tabs");
+    const periodSelect = document.getElementById("ranking-period-filter");
+    const periodWrap = document.getElementById("ranking-period-wrap");
+    const deviceSelect = document.getElementById("device-filter");
+    const toggle = document.getElementById("filters-toggle");
+    const panel = document.getElementById("filters-panel");
+    const clear = document.getElementById("filters-clear");
+    const count = toggle ? toggle.querySelector(".filters-count") : null;
+
+    // ----- abas de modo -----
+    function syncTabs() {
+        if (!tabsWrap || !modeSelect) return;
+        tabsWrap.querySelectorAll("[data-mode-tab]").forEach(tab => {
+            const on = tab.dataset.modeTab === modeSelect.value;
+            tab.classList.toggle("active", on);
+            tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+    }
+
+    if (tabsWrap && modeSelect) {
+        tabsWrap.addEventListener("click", event => {
+            const tab = event.target.closest("[data-mode-tab]");
+            if (!tab) return;
+            modeSelect.value = tab.dataset.modeTab;
+            modeSelect.dispatchEvent(new Event("change"));
+            syncTabs();
+            tab.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+        });
+        syncTabs();
+    }
+
+    // ----- Atual / All Time -----
+    if (periodWrap && periodSelect) {
+        periodWrap.addEventListener("click", event => {
+            const button = event.target.closest("[data-period]");
+            if (!button) return;
+            periodSelect.value = button.dataset.period;
+            periodSelect.dispatchEvent(new Event("change"));
+            periodWrap.querySelectorAll(".seg-btn").forEach(item => item.classList.toggle("active", item === button));
+        });
+    }
+
+    // ----- dispositivo -----
+    if (deviceSelect) {
+        deviceSelect.addEventListener("change", () => {
+            filtroDispositivo = deviceSelect.value;
+            players = bmcFilterByDevice(playersRaw);
+            aplicarFiltros();
+        });
+    }
+
+    // ----- painel de filtros -----
+    function updateFiltersState() {
+        const status = document.getElementById("status-filter");
+        const cargo = document.getElementById("cargo-filter");
+        let active = 0;
+        if (status && status.value !== "active") active++;
+        if (cargo && cargo.value !== "todos") active++;
+        if (count) { count.textContent = active; count.hidden = active === 0; }
+        if (toggle) toggle.classList.toggle("has-filters", active > 0);
+    }
+
+    if (toggle && panel) {
+        toggle.addEventListener("click", () => {
+            panel.hidden = !panel.hidden;
+            toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+            toggle.classList.toggle("open", !panel.hidden);
+        });
+        panel.addEventListener("change", updateFiltersState);
+    }
+
+    if (clear) {
+        clear.addEventListener("click", () => {
+            const status = document.getElementById("status-filter");
+            const cargo = document.getElementById("cargo-filter");
+            if (status) { status.value = "active"; status.dispatchEvent(new Event("change")); }
+            if (cargo) { cargo.value = "todos"; cargo.dispatchEvent(new Event("change")); }
+            updateFiltersState();
+        });
+    }
+
+    updateFiltersState();
+
+})();

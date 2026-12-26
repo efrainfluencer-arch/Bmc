@@ -5,28 +5,38 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ranking oficial da Brazil MCBE Community: tiers, modos e jogadores competitivos de Minecraft Bedrock.">
+    <meta name="theme-color" content="#050d1c">
 
-    <title>BMC • Comunidade Brasileira de Minecraft Bedrock</title>
+    <title>Ranking • BMC</title>
 
-    <meta name="description"
-        content="Lista oficial de tiers de PvP de Minecraft Bedrock no Brasil">
-
+    <link rel="preload" href="fonts/Minecraft-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="leaderboard.css">
+    <link rel="stylesheet" href="theme.css">
 
-    <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
-    <!-- Remix Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
 
 </head>
 
-<body>
+<body class="is-loading">
+
+    <!-- ================= CARREGANDO ================= -->
+
+    <div id="bmc-loader" class="bmc-loader" role="status" aria-live="polite">
+        <div class="bmc-loader-box">
+            <img class="bmc-loader-logo" src="logo.png" alt="" onerror="this.remove()">
+            <div class="bmc-loader-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="bmc-loading-text">Carregando<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+            <p class="bmc-loader-hint" id="bmc-loader-hint" hidden></p>
+            <button type="button" class="bmc-loader-retry" id="bmc-loader-retry" hidden>Tentar de novo</button>
+        </div>
+    </div>
+
+    <div class="bg-fx" aria-hidden="true"></div>
 
     <!-- ================= NAVBAR ================= -->
 
@@ -42,15 +52,14 @@
 
                     <h2>BMC</h2>
 
-                    <span>Comunidade Brasileira de MCBE</span>
+                    <span>Brazil MCBE Community</span>
 
                 </div>
 
             </a>
 
             <nav>
-                <a href="index.html" class="active">Início</a>
-                <a href="leaderboard.html">Ranking</a>
+                <a href="index.html" class="active">Ranking</a>
                 <a href="torneios.html">Torneios</a>
                 <a href="noticias.html">Notícias</a>
                 <a href="sociais.html">Sociais</a>
@@ -58,198 +67,245 @@
                 <a href="sobre.html">Sobre</a>
             </nav>
 
-            <div class="nav-buttons">
+            <a href="https://discord.gg/FF2jSv7P2C"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="discord-btn">
 
-                <a href="https://discord.gg/FF2jSv7P2C"
-                    target="_blank"
-                    class="discord-btn">
+                <i class="ri-discord-fill" aria-hidden="true"></i>
+                <span class="discord-label">Discord</span>
 
-                    <i class="ri-discord-fill"></i>
-
-                    Discord
-
-                </a>
-
-            </div>
+            </a>
 
         </div>
 
     </header>
 
-
-
-    <!-- ================= HERO ================= -->
-
     <main>
 
-        <section class="hero">
+        <!-- ================= HERO ================= -->
 
-            <div class="container hero-content">
+        <section class="leaderboard-hero">
 
-                <div class="hero-left">
+            <div class="container">
 
-                    <span class="badge">
+                <span class="badge">Ranking Oficial</span>
 
-                        Comunidade Brasileira Oficial
+                <h1>Ranking</h1>
 
-                    </span>
+                <p>Os melhores jogadores competitivos de Minecraft Bedrock do Brasil.</p>
 
-                    <h1>
+            </div>
 
-                        Brazil MCBE
-                        Community
+        </section>
 
-                    </h1>
+        <section class="leaderboard-stats">
 
-                    <p>
+            <div class="container">
 
-                        Lista oficial de tiers de PvP de Minecraft Bedrock no Brasil.
+                <div class="stats-grid">
 
-                        Rankings, testes oficiais e os melhores jogadores competitivos do Brasil.
+                    <div class="stat-card"><h2 id="total-players">0</h2><span>Jogadores</span></div>
+                    <div class="stat-card"><h2>7</h2><span>Modos</span></div>
+                    <div class="stat-card"><h2 id="active-count">0</h2><span>Ativos</span></div>
+                    <div class="stat-card"><h2 id="inactive-count">0</h2><span>Inativos</span></div>
+                    <div class="stat-card"><h2 id="pc-count">0</h2><span>PC</span></div>
+                    <div class="stat-card"><h2 id="controller-count">0</h2><span>Controle</span></div>
 
-                    </p>
+                </div>
 
-                    <div class="hero-buttons">
+            </div>
 
-                        <a href="leaderboard.html"
-                            class="primary-btn">
+        </section>
 
-                            Leaderboard
+        <!-- ================= FILTROS ================= -->
 
-                        </a>
+        <section class="leaderboard-filters board-controls">
 
-                        <a href="https://discord.gg/ECYYzvEDCd"
-                            class="secondary-btn">
+            <div class="container filters">
 
-                            Get Tested
+                <!-- Modos. Os ícones ficam em assets/modes/<modo>.png (ex.: skywars.png). Sem o arquivo, a aba mostra só o texto. -->
+                <div class="mode-tabs" id="mode-tabs" role="tablist" aria-label="Modo">
+            <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode-tab="overall">
+                <span class="mode-icon" data-icon="overall"><img src="assets/modes/overall.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">Geral</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="BedFight">
+                <span class="mode-icon" data-icon="bedfight"><img src="assets/modes/bedfight.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">BedFight</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="Build UHC">
+                <span class="mode-icon" data-icon="builduhc"><img src="assets/modes/builduhc.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">Build UHC</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="Mid Fight">
+                <span class="mode-icon" data-icon="midfight"><img src="assets/modes/midfight.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">Mid Fight</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="NodeBuff">
+                <span class="mode-icon" data-icon="nodebuff"><img src="assets/modes/nodebuff.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">NodeBuff</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="SkyWars">
+                <span class="mode-icon" data-icon="skywars"><img src="assets/modes/skywars.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">SkyWars</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="Sumo">
+                <span class="mode-icon" data-icon="sumo"><img src="assets/modes/sumo.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">Sumo</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode-tab="Survival Games">
+                <span class="mode-icon" data-icon="survivalgames"><img src="assets/modes/survivalgames.png" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>
+                <span class="mode-label">Survival Games</span>
+            </button>
+                </div>
 
-                        </a>
+                <div class="controls-row">
+
+                    <div class="search-box">
+
+                        <i class="ri-search-line"></i>
+
+                        <input type="text" placeholder="Buscar jogador..." aria-label="Buscar jogador">
+
+                    </div>
+
+                    <div class="controls-group">
+
+                        <label class="select-pill" id="device-pill">
+                            <span class="pill-label">Dispositivo</span>
+                            <select id="device-filter" aria-label="Dispositivo">
+                                <option value="todos">Todos</option>
+                                <option value="mobile">Mobile</option>
+                                <option value="pc">PC</option>
+                                <option value="controller">Controle</option>
+                            </select>
+                        </label>
+
+                        <div class="segmented" id="ranking-period-wrap" role="group" aria-label="Período">
+                            <button type="button" class="seg-btn active" data-period="current">Atual</button>
+                            <button type="button" class="seg-btn" data-period="alltime">All Time</button>
+                        </div>
+
+                        <button type="button" id="filters-toggle" class="filters-btn" aria-expanded="false" aria-controls="filters-panel">
+                            <i class="ri-filter-3-line" aria-hidden="true"></i>
+                            <span>Filtros</span>
+                            <b class="filters-count" hidden>0</b>
+                        </button>
 
                     </div>
 
                 </div>
 
-                <div class="hero-right">
+                <div id="filters-panel" class="filters-panel" hidden>
 
-                    <img
-                        src="logo.png"
-                        alt="Hero Image">
+                    <div class="filters-row">
+
+                        <div class="filter-item">
+                            <label for="status-filter">Status</label>
+                            <select id="status-filter">
+                                <option value="active" selected>Ativos</option>
+                                <option value="inactive">Inativos</option>
+                                <option value="todos">Todos</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="filters-clear" class="filters-clear">Limpar filtros</button>
 
                 </div>
+
+                <!-- Controles técnicos (o JS lê estes campos; as abas e os botões acima atualizam eles). -->
+                <select id="mode-filter" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="overall">Geral</option>
+            <option value="BedFight">BedFight</option>
+            <option value="Build UHC">Build UHC</option>
+            <option value="Mid Fight">Mid Fight</option>
+            <option value="NodeBuff">NodeBuff</option>
+            <option value="SkyWars">SkyWars</option>
+            <option value="Sumo">Sumo</option>
+            <option value="Survival Games">Survival Games</option>
+                </select>
+                <select id="ranking-period-filter" class="sr-only" tabindex="-1" aria-hidden="true">
+                    <option value="current" selected>Atual</option>
+                    <option value="alltime">All Time</option>
+                </select>
+
+                <div id="alltime-status" class="alltime-status" hidden></div>
 
             </div>
 
         </section>
 
+        <!-- ================= TOP 3 ================= -->
 
+<section class="top-three">
 
-                </section>
+    <div class="container">
 
-        
-        <!-- ================= QUICK ACCESS ================= -->
+        <h2 class="section-title">
+            Top 3 Players
+        </h2>
 
-        <section class="quick-access">
+        <div id="top-three-container" class="top-three-grid">
 
-            <div class="container">
-
-                <div class="section-title">
-
-                    <h2>
-
-                        Explore a BMC
-
-                    </h2>
-
-                    <p>
-
-                        Tudo o que você precisa em um só lugar.
-
-                    </p>
-
-                </div>
-
-                <div class="quick-grid">
-                    <a href="torneios.html" class="quick-card">
-                        <i class="ri-trophy-line" aria-hidden="true"></i>
-                        <h3>Torneios</h3>
-                        <p>Acompanhe torneios, vagas e inscrições da comunidade.</p>
-                    </a>
-                    <a href="noticias.html" class="quick-card">
-                        <i class="ri-newspaper-line" aria-hidden="true"></i>
-                        <h3>Notícias</h3>
-                        <p>Confira as novidades e os anúncios oficiais da BMC.</p>
-                    </a>
-                    <a href="leaderboard.html" class="quick-card">
-                        <i class="ri-bar-chart-box-line" aria-hidden="true"></i>
-                        <h3>Rankings</h3>
-                        <p>Veja os jogadores e suas classificações competitivas.</p>
-                    </a>
-                    <a href="sociais.html" class="quick-card">
-                        <i class="ri-team-line" aria-hidden="true"></i>
-                        <h3>Redes sociais</h3>
-                        <p>Encontre a comunidade e acompanhe a equipe BMC.</p>
-                    </a>
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ================= STATS ================= -->
-
-        
-
-
-    <!-- ================= FOOTER ================= -->
-
-    <footer>
-
-        <div class="container footer-content">
-
-            <div>
-
-                <h3>
-
-                    Comunidade Brasileira de MCBE
-
-                </h3>
-
-                <p>
-
-                    Lista oficial de tiers de PvP de Minecraft Bedrock no Brasil.
-
-                </p>
-
-            </div>
-
-            <div>
-
-                <a href="leaderboard.html">
-
-                    Leaderboard
-
-                </a>
-
-                <a href="tierlists.html">
-
-                    Listas de tiers
-
-                </a>
-
-                <a href="staff.html">
-
-                    Staff
-
-                </a>
-
-            </div>
+            <!-- JavaScript -->
 
         </div>
 
-    </footer>
+    </div>
+
+</section>
+
+<!-- ================= PLAYERS ================= -->
+
+<section class="players-list">
+
+    <div class="container">
+
+        <h2 class="section-title">
+            Ranking
+        </h2>
+
+        <div id="leaderboard-list" class="leaderboard-grid">
+
+            <!-- Conteúdo carregado pelo JavaScript -->
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= PLAYER MODAL ================= -->
+
+<div id="player-modal" class="player-modal">
+
+    <div class="player-modal-overlay" onclick="fecharPlayerModal()"></div>
+
+    <div class="player-modal-content">
+
+        <button
+            class="modal-close"
+            onclick="fecharPlayerModal()">
+
+            <i class="ri-close-line"></i>
+
+        </button>
+
+        <div id="player-modal-body">
+
+            <!-- Conteúdo carregado pelo JavaScript -->
+
+        </div>
+
+    </div>
+
+</div>
+
+    </main>
+
+    <script type="module" src="leaderboard.js"></script>
 
 </body>
-
 </html>

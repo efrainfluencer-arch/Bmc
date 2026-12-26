@@ -7,23 +7,24 @@
   <title>Sobre • BMC</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="sobre.css">
+    <link rel="stylesheet" href="theme.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
 </head>
 <body>
+<div class="bg-fx" aria-hidden="true"></div>
 <header class="navbar"><div class="container">
   <a href="index.html" class="logo"><img src="logo.png" alt="BMC Logo"><div class="logo-text"><h2>BMC</h2><span>Brazil MCBE Community</span></div></a>
-  <nav>
-    <a href="index.html">Início</a><a href="leaderboard.html">Ranking</a><a href="torneios.html">Torneios</a><a href="noticias.html">Notícias</a><a href="sociais.html">Sociais</a><a href="staff.html">Equipe</a><a href="sobre.html" class="active">Sobre</a>
+  <nav><a href="index.html">Ranking</a><a href="torneios.html">Torneios</a><a href="noticias.html">Notícias</a><a href="sociais.html">Sociais</a><a href="staff.html">Equipe</a><a href="sobre.html" class="active">Sobre</a>
   </nav>
   <div class="nav-buttons"><a href="https://discord.gg/FF2jSv7P2C" target="_blank" rel="noopener noreferrer" class="discord-btn"><i class="ri-discord-fill" aria-hidden="true"></i><span class="discord-label">Discord</span></a></div>
 </div></header>
 <main class="about-page">
   <section class="about-hero"><div class="container"><span class="about-kicker"><i class="ri-information-line"></i> GUIA DA COMUNIDADE</span><h1>Conheça o <span>BMC</span></h1><p>Entenda como funcionam os níveis de habilidade, as Comp Fights e os torneios da Brazil MCBE Community.</p></div></section>
   <section class="about-section" id="tiers"><div class="container">
-    <div class="about-heading"><span>01 • SISTEMA DE HABILIDADE</span><h2>Tiers e avaliações</h2><p>As Tiers representam o nível competitivo de um jogador em cada modo. A classificação é definida por meio de testes realizados pela equipe de testers.</p></div>
+    <div class="about-heading"><span>01 • SISTEMA DE HABILIDADE</span><h2>O que são as Tiers</h2><p>As Tiers representam o nível competitivo de um jogador em cada modo. A classificação é definida por meio de testes realizados pela equipe de testers.</p></div>
     <div class="tier-groups">
       <article class="tier-group"><div class="tier-range">LT5 <b>→</b> HT5</div><h3>Iniciante</h3><p>Jogadores que estão desenvolvendo os fundamentos do modo.</p></article>
       <article class="tier-group"><div class="tier-range">LT4 <b>→</b> HT4</div><h3>Mediano até decente</h3><p>Jogadores com uma base de habilidade mais consistente.</p></article>
@@ -42,9 +43,75 @@
     <div class="about-note"><i class="ri-calculator-line"></i><p><strong>Como funciona o Overall?</strong> O sistema calcula a média dos pontos apenas dos modos em que o jogador possui uma Tier. A média é arredondada para cima e convertida para a Tier mais próxima; em caso de empate, prevalece a Tier superior.</p></div>
     <div class="about-subheading"><h3>Modos avaliados</h3></div><div class="about-tags"><span>BedFight</span><span>Build UHC</span><span>Mid Fight</span><span>NodeBuff</span><span>SkyWars</span><span>Sumo</span><span>Survival Games</span></div>
   </div></section>
-  <section class="about-section" id="comps"><div class="container about-two-col"><div><div class="about-heading"><span>02 • DISPUTAS</span><h2>Comp Fights</h2><p>As Comp Fights fazem parte do histórico competitivo dos jogadores. O perfil registra o total de Comp Fights vencidas e perdidas, considerando os confrontos concluídos.</p></div><p class="about-copy">Você pode consultar esse histórico competitivo no perfil dos jogadores pelo Ranking.</p></div><div class="about-feature"><i class="ri-sword-line"></i><h3>Histórico competitivo</h3><p>O perfil do jogador apresenta o registro de Comp Fights vencidas e perdidas.</p><a href="leaderboard.html">Ver ranking e perfis <i class="ri-arrow-right-line"></i></a></div></div></section>
-  <section class="about-section about-alt" id="tournaments"><div class="container about-two-col"><div><div class="about-heading"><span>03 • EVENTOS</span><h2>Torneios</h2><p>Os torneios reúnem jogadores em competições organizadas pela comunidade. A página de Torneios apresenta eventos, status, participantes e informações de inscrição.</p></div><p class="about-copy">Quando um torneio estiver com inscrições disponíveis, o jogador pode enviar sua candidatura pela página do evento. A inscrição enviada pode depender de validação da staff antes de ser confirmada.</p><a class="about-cta" href="torneios.html">Acessar torneios <i class="ri-arrow-right-line"></i></a></div><div class="about-feature"><i class="ri-trophy-line"></i><h3>Competições da comunidade</h3><p>Acompanhe os torneios ativos, confira os detalhes e consulte os resultados publicados.</p></div></div></section>
+  <section class="about-section about-alt" id="teste"><div class="container">
+    <div class="about-heading"><span>02 • COMO SER TESTADO</span><h2>Como fazer o Tier Test</h2><p>O Tier Test é a forma de entrar no ranking. Você joga contra um Tester em um modo e recebe a Tier que mostrou durante o teste.</p></div>
+    <ol class="about-steps">
+      <li class="about-step"><span class="step-num">1</span><div><h3>Abra o ticket</h3><p>No Discord da BMC, vá ao painel de Tier Test e clique em <strong>Criar Tier Test</strong>. Escolha o modo e informe o seu Nick do Minecraft.</p></div></li>
+      <li class="about-step"><span class="step-num">2</span><div><h3>Espere um Tester</h3><p>Um Tester do modo assume o seu ticket. Se você já tem Tier acima de <strong>HT3</strong> nesse modo, o teste é feito por um <strong>High Tester</strong>, para a Tier ficar mais precisa.</p></div></li>
+      <li class="about-step"><span class="step-num">3</span><div><h3>Faça o teste</h3><p>Vocês jogam no servidor e com as regras do modo. Podem fazer partidas de aquecimento antes. O <strong>Tester decide o tamanho do teste</strong>: se o padrão do modo é FT10 e ele acha melhor FT15 para você, o teste será FT15.</p></div></li>
+      <li class="about-step"><span class="step-num">4</span><div><h3>Receba a sua Tier</h3><p>O Tester avalia as suas habilidades e publica o resultado. Você recebe o cargo da Tier no Discord e passa a aparecer no ranking. Quem quiser pode abrir o botão <strong>Ver avaliação detalhada</strong> no resultado.</p></div></li>
+    </ol>
+    <div class="about-rules">
+      <h3>O que você precisa saber antes de pedir um teste</h3>
+      <ul>
+        <li><i class="ri-time-line"></i><span><strong>Um teste por modo a cada 4 semanas.</strong> Depois de testar em um modo, você só pode testar nele de novo depois desse prazo. Os outros modos continuam liberados.</span></li>
+        <li><i class="ri-gamepad-line"></i><span><strong>Cada jogador é testado no seu dispositivo.</strong> Mobile, PC e Controle têm Testers próprios, conforme os dispositivos que a BMC estiver aceitando no momento.</span></li>
+        <li><i class="ri-shield-check-line"></i><span><strong>Jogo limpo.</strong> Hacks e qualquer tipo de trapaça resultam em punição. Respeite o Tester e aceite o resultado.</span></li>
+        <li><i class="ri-calendar-close-line"></i><span><strong>Tickets fecham sozinhos em 7 dias.</strong> Se o teste não acontecer nesse prazo, é só abrir outro.</span></li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="about-section" id="avaliacao"><div class="container">
+    <div class="about-heading"><span>03 • COMO OS TESTERS AVALIAM</span><h2>O que é avaliado no teste</h2><p>O Tester não dá uma nota só. Ele olha o que você mostrou em cada habilidade do modo durante o teste, e dá uma Tier para cada uma, de LT5 até HT1.</p></div>
+    <div class="about-note"><i class="ri-calculator-line"></i><p><strong>Como vira a sua Tier:</strong> cada Tier vale pontos (veja a tabela acima). O sistema faz a média das habilidades e converte para a Tier mais próxima. Se der empate entre duas Tiers, vale a mais alta.</p></div>
+
+    <div class="about-subheading"><h3>Além da mecânica: consistência e pressão</h3><p>Jogar bem uma vez não basta. O Tester também observa como você joga ao longo de todo o teste.</p></div>
+    <div class="about-pillars">
+      <article class="about-pillar"><i class="ri-repeat-line"></i><h4>Consistência</h4><p>Você mantém o mesmo nível do começo ao fim? Ou só joga bem em partidas soltas e cai quando o teste fica longo ou apertado?</p></article>
+      <article class="about-pillar"><i class="ri-flashlight-line"></i><h4>Sob pressão</h4><p>Como você reage quando está perdendo, quando a partida é decisiva ou quando o adversário aperta? Manter a calma e a decisão pesa muito.</p></article>
+      <article class="about-pillar"><i class="ri-shuffle-line"></i><h4>Adaptabilidade</h4><p>Você percebe como o adversário joga e muda a sua estratégia no meio do teste, em vez de repetir o que não está funcionando?</p></article>
+      <article class="about-pillar"><i class="ri-brain-line"></i><h4>Noção de jogo</h4><p>Você toma boas decisões: quando atacar, quando recuar, quando usar cada item e como aproveitar o mapa.</p></article>
+    </div>
+
+    <div class="about-subheading"><h3>Habilidades avaliadas em cada modo</h3><p>Cada modo tem a sua lista, porque cada modo pede coisas diferentes.</p></div>
+    <div class="about-attrs">
+      <article class="about-attr-card"><h4>SkyWars</h4><p>PvP seco • Blocos • Noção de jogo • Redstone • Movimentação • Projéteis • Pérolas • Adaptabilidade • Agro • Passive • Mecânicas • Consistência</p></article>
+      <article class="about-attr-card"><h4>BedFight</h4><p>PvP seco • Blocos • Mecânicas • Defesa da cama • Agro • Noção de jogo • Consistência • Adaptabilidade</p></article>
+      <article class="about-attr-card"><h4>Build UHC</h4><p>PvP seco • Rod • Arco • Lava • Água • Blocos • Mecânicas • Healing • Noção de jogo • Agro • Passive • Movimentação • Consistência • Adaptabilidade</p></article>
+      <article class="about-attr-card"><h4>Mid Fight</h4><p>Mira • Movimentação • S-Tap • Correr • Manutenção de combo • Mecânicas (Jump Reset, Hit Select, Counter Strafe...) • Consistência • Adaptabilidade</p></article>
+      <article class="about-attr-card"><h4>NodeBuff</h4><p>PvP seco • Mira • Movimentação • Manutenção de combo • Pot • Refill • Pérolas • Agro • Passive • Consistência • Adaptabilidade</p></article>
+      <article class="about-attr-card"><h4>Sumo</h4><p>Mira • Movimentação • Mecânicas • Consistência • Adaptabilidade</p></article>
+      <article class="about-attr-card"><h4>Survival Games</h4><p>Projéteis • Movimentação • Web • Noção de jogo • Agro • Passive • Consistência • Adaptabilidade</p></article>
+    </div>
+  </div></section>
+
+  <section class="about-section about-alt" id="comps"><div class="container">
+    <div class="about-heading"><span>04 • DISPUTAS</span><h2>Comp Fights</h2><p>A Comp Fight é um duelo competitivo entre dois jogadores. Ela serve para treinar contra gente do seu nível e, principalmente, para quem já passou de HT3 e quer subir de Tier. O perfil registra as Comps vencidas e perdidas.</p></div>
+    <ol class="about-steps">
+      <li class="about-step"><span class="step-num">1</span><div><h3>Desafie alguém</h3><p>No painel de Comp Fight do Discord, escolha o modo, informe a Tier dos dois jogadores e marque o adversário. Só ele pode aceitar ou recusar.</p></div></li>
+      <li class="about-step"><span class="step-num">2</span><div><h3>Aquecimento e ticket</h3><p>Com o desafio aceito, abre um ticket com um <strong>Verifier</strong>. Antes de começar, façam os aquecimentos: pelo menos 1 em SkyWars, NodeBuff ou Bridge e pelo menos 2 nos outros modos.</p></div></li>
+      <li class="about-step"><span class="step-num">3</span><div><h3>Lutem no formato do modo</h3><p>Ganha quem chegar primeiro ao placar do modo e o formato não muda no meio da luta.</p></div></li>
+      <li class="about-step"><span class="step-num">4</span><div><h3>Resultado publicado</h3><p>O resultado sai no canal com o placar. Sem Verifier, os jogadores precisam enviar a gravação da partida (YouTube ou Google Drive), senão o resultado não pode ser publicado.</p></div></li>
+    </ol>
+
+    <div class="about-subheading"><h3>Formato de cada modo</h3><p>Por ser uma batalha competitiva, a Comp tem mais rounds que o teste: isso deixa a luta mais frenética e mais competitiva.</p></div>
+    <div class="about-tags about-formats"><span>SkyWars • FT5</span><span>BedFight • FT5</span><span>Build UHC • FT5</span><span>NodeBuff • FT5</span><span>Survival Games • FT5</span><span>Mid Fight • FT10</span><span>Sumo • FT15</span></div>
+    <p class="about-copy">FT significa "first to": vence quem fizer primeiro esse número de pontos. Exemplo: em FT5, o placar final é 5-3, 5-1 e assim por diante.</p>
+
+    <div class="about-rules">
+      <h3>Regras principais</h3>
+      <ul>
+        <li><i class="ri-equalizer-line"></i><span><strong>Diferença de Tier:</strong> só dá para desafiar alguém da mesma Tier ou com no máximo dois níveis de diferença. Exemplo: LT3 contra HT3.</span></li>
+        <li><i class="ri-line-chart-line"></i><span><strong>Para subir de Tier</strong> (por exemplo, de HT3 para LT2) você precisa mostrar que é melhor que os principais jogadores da sua Tier e que compete bem contra quem está na Tier de cima.</span></li>
+        <li><i class="ri-hand-heart-line"></i><span><strong>Jogo limpo:</strong> não combine resultado, não minta o placar e não pressione o Verifier. Em caso de discordância, parem e peçam para a staff analisar.</span></li>
+      </ul>
+    </div>
+    <div class="about-feature"><i class="ri-sword-line"></i><h3>Histórico competitivo</h3><p>O perfil do jogador mostra as Comp Fights vencidas e perdidas, os testes e as Tiers por modo.</p><a href="index.html">Ver ranking e perfis <i class="ri-arrow-right-line"></i></a></div>
+  </div></section>
+
+  <section class="about-section" id="tournaments"><div class="container about-two-col"><div><div class="about-heading"><span>05 • EVENTOS</span><h2>Torneios</h2><p>Os torneios reúnem jogadores em competições organizadas pela comunidade. A página de Torneios mostra os eventos, o status, os participantes e as vagas.</p></div><p class="about-copy">Quando as inscrições estão abertas, você se inscreve pelo site. Se você cumpre os requisitos do torneio (Tier dentro da faixa, Discord vinculado e vaga livre), a inscrição é <strong>confirmada automaticamente</strong> e o número de vagas se atualiza na hora. Se algo estiver errado, o motivo aparece no seu pedido.</p><a class="about-cta" href="torneios.html">Acessar torneios <i class="ri-arrow-right-line"></i></a></div><div class="about-feature"><i class="ri-trophy-line"></i><h3>Competições da comunidade</h3><p>Acompanhe os torneios ativos, confira os detalhes e veja os resultados publicados.</p></div></div></section>
 </main>
-<footer><div class="container footer-content"><div><h3>Brazil MCBE Community</h3><p>Comunidade competitiva de Minecraft Bedrock.</p></div><div class="footer-links"><a href="index.html">Início</a><a href="leaderboard.html">Ranking</a><a href="torneios.html">Torneios</a><a href="sociais.html">Sociais</a><a href="staff.html">Equipe</a></div></div></footer>
+<footer><div class="container footer-content"><div><h3>Brazil MCBE Community</h3><p>Comunidade competitiva de Minecraft Bedrock.</p></div><div class="footer-links"><a href="index.html">Ranking</a><a href="torneios.html">Torneios</a><a href="sociais.html">Sociais</a><a href="staff.html">Equipe</a></div></div></footer>
 </body>
 </html>

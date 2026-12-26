@@ -6,12 +6,14 @@
     <meta name="description" content="Notícias e atualizações oficiais da Brazil MCBE Community.">
     <title>BMC • Notícias</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="theme.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
 </head>
 <body>
+<div class="bg-fx" aria-hidden="true"></div>
     <header class="navbar">
         <div class="container">
             <a href="index.html" class="logo">
@@ -19,8 +21,7 @@
                 <div class="logo-text"><h2>BMC</h2><span>Brazil MCBE Community</span></div>
             </a>
             <nav>
-                <a href="index.html">Início</a>
-                <a href="leaderboard.html">Ranking</a>
+                <a href="index.html">Ranking</a>
                 <a href="torneios.html">Torneios</a>
                 <a href="noticias.html" class="active">Notícias</a>
                 <a href="sociais.html">Sociais</a>
@@ -44,10 +45,10 @@
                     <p>Fique por dentro das novidades, anúncios e atualizações oficiais da Brazil MCBE Community.</p>
                 </div>
                 <div class="bmc-page-toolbar">
-                    <a href="index.html" class="secondary-btn"><i class="ri-arrow-left-line"></i> Início</a>
+                    <a href="index.html" class="secondary-btn"><i class="ri-arrow-left-line"></i> Ranking</a>
                 </div>
                 <div id="news-list" class="bmc-page-list" aria-live="polite">
-                    <div class="bmc-page-state">Carregando notícias...</div>
+                    <div class="bmc-page-state"><span class="bmc-loading" role="status">Carregando notícias<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></div>
                 </div>
             </div>
         </section>
@@ -60,7 +61,7 @@
                 <p>Ranking oficial de tiers de PvP Bedrock do Brasil.</p>
             </div>
             <div>
-                <a href="leaderboard.html">Ranking</a>
+                <a href="index.html">Ranking</a>
                 <a href="torneios.html">Torneios</a>
                 <a href="noticias.html">Notícias</a>
                 <a href="staff.html">Equipe</a>
