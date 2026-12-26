@@ -153,11 +153,26 @@ const bmcLoaderSlow = setTimeout(() => {
 }, 8000);
 const bmcLoaderFail = setTimeout(() => bmcLoaderError("Não conseguimos carregar o ranking. Verifique sua conexão e tente de novo."), 25000);
 
+// Barra de progresso: avança até 90% enquanto espera e fecha em 100% quando o ranking chega.
+let bmcProgress = 8;
+function bmcSetProgress(value) {
+    bmcProgress = value;
+    const fill = document.getElementById("bmc-loader-fill");
+    const pct = document.getElementById("bmc-loader-pct");
+    const stage = document.getElementById("bmc-loader-stage");
+    if (fill) fill.style.transform = `scaleX(${value / 100})`;
+    if (pct) pct.textContent = `${value}%`;
+    if (stage) stage.textContent = value < 35 ? "Conectando" : value < 100 ? "Buscando os jogadores" : "Tudo pronto";
+}
+const bmcProgressTimer = setInterval(() => bmcSetProgress(Math.min(90, bmcProgress + Math.ceil((90 - bmcProgress) / 10))), 250);
+
 function bmcHideLoader() {
     const loader = document.getElementById("bmc-loader");
     clearTimeout(bmcLoaderSlow);
     clearTimeout(bmcLoaderFail);
     if (!loader || loader.classList.contains("is-hidden")) return;
+    clearInterval(bmcProgressTimer);
+    bmcSetProgress(100);
     // mostra a tela por pelo menos meio segundo para não "piscar"
     const wait = Math.max(0, 500 - (Date.now() - bmcLoaderStart));
     setTimeout(() => {
@@ -172,6 +187,7 @@ function bmcLoaderError(message) {
     const retry = document.getElementById("bmc-loader-retry");
     const loader = document.getElementById("bmc-loader");
     if (!loader || loader.classList.contains("is-hidden")) return;
+    clearInterval(bmcProgressTimer);
     loader.classList.add("has-error");
     if (hint) { hint.hidden = false; hint.textContent = message; }
     if (retry) { retry.hidden = false; retry.onclick = () => location.reload(); }
@@ -1835,7 +1851,7 @@ function renderTop3(
                     </div>
 
 
-                    <img
+                    <img loading="lazy" decoding="async"
                         src="${avatar}"
                         class="top-avatar"
                         alt="${player.nome}"
@@ -2030,7 +2046,7 @@ function renderRankingList(
                 </div>
 
 
-                <img
+                <img loading="lazy" decoding="async"
                     src="${avatar}"
                     class="ranking-avatar"
                     alt="${player.nome}"
@@ -3586,7 +3602,7 @@ function abrirPlayerModal(
             class="modal-player-header"
         >
 
-            <img
+            <img loading="lazy" decoding="async"
 
                 src="${avatar}"
 

@@ -10,14 +10,14 @@
 
     <title>Ranking • BMC</title>
 
-    <link rel="preload" href="fonts/Minecraft-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="Minecraft-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="leaderboard.css">
     <link rel="stylesheet" href="theme.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
 
 </head>
@@ -28,9 +28,11 @@
 
     <div id="bmc-loader" class="bmc-loader" role="status" aria-live="polite">
         <div class="bmc-loader-box">
-            <img class="bmc-loader-logo" src="logo.png" alt="" onerror="this.remove()">
-            <div class="bmc-loader-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <p class="bmc-loading-text">Carregando<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+            <div class="bmc-loader-ring"><img class="bmc-loader-logo" src="logo.png" alt="" onerror="this.remove()"></div>
+            <p class="bmc-loader-title">Carregando a BMC</p>
+            <p class="bmc-loader-stage" id="bmc-loader-stage">Conectando</p>
+            <div class="bmc-loader-bar"><i id="bmc-loader-fill"></i></div>
+            <span class="bmc-loader-pct" id="bmc-loader-pct">8%</span>
             <p class="bmc-loader-hint" id="bmc-loader-hint" hidden></p>
             <button type="button" class="bmc-loader-retry" id="bmc-loader-retry" hidden>Tentar de novo</button>
         </div>
