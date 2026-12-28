@@ -1158,3 +1158,37 @@ body.is-loading { overflow: hidden; }
 }
 .tier-splus, .tier-aplus, .tier-bplus, .tier-cplus, .tier-dplus { --lv: 100%; }
 .tier-sminus, .tier-aminus, .tier-bminus, .tier-cminus, .tier-dminus { --lv: 82%; }
+
+/* o selo de Tier precisa conter a própria camada de cor (senão ela cobre o perfil) */
+.ranking-tier, .player-tier, .bmc-tier-badge { position: relative !important; }
+
+.player-edit-btn { font-family: var(--font-pixel); font-size: 12px; padding: 6px 10px; background: var(--panel-2); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer; grid-column: 1 / -1; justify-self: end; }
+.bmc-editor { width: min(94vw, 460px); max-height: 90vh; overflow: auto; padding: 18px; background: var(--panel); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); }
+.bmc-editor::backdrop { background: rgba(4, 10, 22, .7); }
+.bmc-editor form, .bmc-editor label { display: flex; flex-direction: column; gap: 6px; }
+.bmc-editor form { gap: 12px; }
+.bmc-editor fieldset { display: flex; flex-wrap: wrap; gap: 10px; border: 2px solid var(--line-soft); }
+.bmc-editor .bmc-check { flex-direction: row; align-items: center; }
+.bmc-mode { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 6px; }
+.bmc-mode strong { grid-column: 1 / -1; }
+.bmc-editor input:not([type=checkbox]), .bmc-editor select, .bmc-editor button, .perfil input, .perfil button { min-height: 42px; min-width: 0; box-sizing: border-box; padding: 0 10px; font-size: 15px; background: var(--panel-2); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); }
+.bmc-editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.bmc-editor button.principal, .perfil #conectar, .perfil #salvar { background: var(--accent); color: var(--accent-ink); }
+.perfil { max-width: 460px; margin: 0 auto; padding: 24px 16px 48px; }
+.perfil-card { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; padding: 20px; background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius); }
+.perfil h1 { font-size: 26px; margin: 0; }
+.perfil input[type=file] { padding: 9px; }
+.perfil button:disabled { opacity: .5; }
+.perfil #previa { image-rendering: pixelated; }
+.perfil .erro { color: #e08b93; }
+/* vence as regras antigas do perfil (position: static), que soltavam a camada de cor do selo */
+html body .ranking-tier.ranking-tier, html body .player-tier.player-tier, html body .bmc-tier-badge.bmc-tier-badge {
+    position: relative !important; display: inline-block !important; width: max-content !important; flex: 0 0 auto;
+    border: 0 !important;
+    background: linear-gradient(to bottom, var(--top) 0 calc(var(--px) * 4), color-mix(in srgb, var(--top) 83%, #000) calc(var(--px) * 4)) !important;
+}
+.perfil [hidden] { display: none !important; }
+html body .player-mode-row { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }
+html body .player-mode-row .player-mode-tier-group { margin: 0 0 0 auto; align-self: center; }
+html body .player-mode-row .player-tier.player-tier { inset: auto !important; transform: none !important; margin: 0 !important; }
+html body .ranking-tier.ranking-tier, html body .player-tier.player-tier.player-tier { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: var(--px) 0 0 rgba(0, 0, 0, .17) !important; }

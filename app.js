@@ -1,3 +1,4 @@
+import { abrirEditorJogador } from "./staff-edit.js";
 // =========================================
 // 🔥 FIREBASE
 // =========================================
@@ -210,7 +211,8 @@ onAuthStateChanged(auth, user => {
         document.getElementById("painel");
 
 
-    if(user){
+    // Contas do Discord (página Perfil) não são contas da equipe.
+    if(user && user.providerData.some(p => p.providerId === "password")){
 
         console.log(
             "Usuário autenticado:",
@@ -871,102 +873,8 @@ window.filtrarPlayers = function(){
 // =========================================
 
 window.editarPlayer = function(id){
-
-    const player =
-        players.find(
-            p => p.id === id
-        );
-
-
-    if(!player){
-
-        alert(
-            "Player não encontrado."
-        );
-
-        return;
-
-    }
-
-
-    editandoPlayerId =
-        id;
-
-
-    document.getElementById(
-        "nome"
-    ).value =
-        player.nome || "";
-
-
-    document.getElementById(
-        "dispositivo"
-    ).value =
-        player.dispositivo || "mobile";
-
-
-    document.getElementById(
-        "modo"
-    ).value =
-        player.modo || "BedFight";
-
-
-    document.getElementById(
-        "tier"
-    ).value =
-        player.tier || "dminus";
-
-
-    const posicao =
-        document.getElementById(
-            "posicao"
-        );
-
-
-    if(posicao){
-
-        posicao.value =
-            player.posicao || "";
-
-    }
-
-    const status =
-        document.getElementById("status");
-
-    if(status){
-        status.value =
-            player.status || "active";
-    }
-
-    definirCargosFormulario(normalizarCargos(player));
-
-
-    const button =
-        document.querySelector(
-            "#player-form button"
-        );
-
-
-    if(button){
-
-        button.innerHTML =
-            "Salvar alterações";
-
-
-        button.onclick =
-            salvarEdicao;
-
-    }
-
-
-    window.scrollTo({
-
-        top: 0,
-
-        behavior: "smooth"
-
-    });
-
+    const player = players.find(p => p.id === id);
+    if (player) abrirEditorJogador(db, player.nome);
 };
 
 

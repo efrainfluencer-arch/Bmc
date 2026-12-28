@@ -1,3 +1,4 @@
+import { abrirEditorJogador } from "./staff-edit.js";
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
@@ -73,6 +74,8 @@ let filtroModo = "overall";
 let usuarioAtual = null;
 
 let podeEditarPosicoes = false;
+let podeEditarTudo = false;
+let bmcSkins = {};
 
 
 /* =========================================
@@ -257,6 +260,7 @@ onAuthStateChanged(
         usuarioAtual = user;
 
         podeEditarPosicoes = false;
+        podeEditarTudo = false;
 
 
         if (!user) {
@@ -305,6 +309,8 @@ onAuthStateChanged(
                 const role =
                     dados.role;
 
+                podeEditarTudo = role === "staff";
+
 
                 if (
                     role === "tester" ||
@@ -350,6 +356,10 @@ function getPlayerAvatar(
     player,
     size = 100
 ) {
+    // Skin enviada pelo próprio jogador na página Perfil.
+    const dono = (typeof bmcProfiles !== "undefined" ? bmcProfiles : []).find(p => normalizarNick(p.data.nick || p.data.minecraftNick) === normalizarNick(player.nome));
+    if (dono && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(bmcSkins[dono.id] || "")) return bmcSkins[dono.id];
+
 
     if (
         player.avatarUrl
@@ -1132,7 +1142,9 @@ function normalizarNick(valor) {
 function getPlayerCargos(player) {
     const antigos = player?.discordTag && player.discordTag !== "none" ? [player.discordTag] : [];
     const atuais = Array.isArray(player?.cargos) ? player.cargos : [];
-    const normalizados = [...new Set([...atuais, ...antigos].map(c => String(c).trim().toLowerCase()).filter(Boolean))];
+    // O nome da conta do Discord só aparece para a equipe logada; o público vê apenas os cargos.
+    const normalizados = [...new Set([...atuais, ...antigos].map(c => String(c).trim().toLowerCase()).filter(Boolean))]
+        .filter(c => podeEditarPosicoes || Object.hasOwn(NOMES_CARGOS, c));
     return normalizados.sort((a, b) => {
         const ia = CARGOS_HIERARQUIA.indexOf(a);
         const ib = CARGOS_HIERARQUIA.indexOf(b);
@@ -2125,7 +2137,9 @@ function renderRankingList(
                 </div>
 
 
-                ${editarHTML}
+                ${podeEditarTudo && bmcRankingPeriod !== "alltime"
+                    ? `<button type="button" class="player-edit-btn" aria-label="Editar jogador"><i class="ri-edit-2-line"></i> Editar</button>`
+                    : editarHTML}
 
             `;
 
@@ -2141,6 +2155,14 @@ function renderRankingList(
                     ".position-edit-btn"
                 );
 
+
+            card.querySelector(".player-edit-btn")?.addEventListener("click", event => {
+                event.stopPropagation();
+                const temDesempate = filtroModo === "overall" ? player.temPosicaoOverallEditavel : player.temPosicaoEditavel;
+                abrirEditorJogador(db, player.nome, {
+                    ajustarPosicao: temDesempate ? () => (filtroModo === "overall" ? editarPosicaoOverall : editarPosicao)(player.id) : null
+                });
+            });
 
             if (
                 editButton
@@ -4031,6 +4053,11 @@ onSnapshot(collection(db, "profiles"), snapshot => {
 }, error => console.error("Erro ao carregar perfis:", error));
 
 // Histórico de torneios: a coleção e os campos seguem o bot BMC V2.
+onSnapshot(collection(db, "bmcSiteProfiles"), snapshot => {
+    bmcSkins = Object.fromEntries(snapshot.docs.map(item => [item.id, item.data().skinHead]));
+    if (Object.keys(bmcSkins).length) aplicarFiltros();
+}, error => console.warn("Skins indisponíveis:", error));
+
 onSnapshot(collection(db, "bmcTournaments"), snapshot => {
     bmcTournamentRecords = snapshot.docs.map(item => ({ id: item.id, data: item.data() || {} }));
     if (document.getElementById("player-modal")?.classList.contains("active")) {
