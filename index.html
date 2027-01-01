@@ -110,7 +110,7 @@
                     <div class="stat-card"><h2 id="total-players">0</h2><span>Jogadores</span></div>
                     <div class="stat-card"><h2>7</h2><span>Modos</span></div>
                     <div class="stat-card"><h2 id="active-count">0</h2><span>Ativos</span></div>
-                    <div class="stat-card"><h2 id="inactive-count">0</h2><span>Inativos</span></div>
+                    <div class="stat-card"><h2 id="inactive-count">0</h2><span>Aposentados</span></div>
                     <div class="stat-card"><h2 id="pc-count">0</h2><span>PC</span></div>
                     <div class="stat-card"><h2 id="controller-count">0</h2><span>Controle</span></div>
 
@@ -177,17 +177,12 @@
                         <label class="select-pill" id="device-pill">
                             <span class="pill-label">Dispositivo</span>
                             <select id="device-filter" aria-label="Dispositivo">
-                                <option value="todos">Todos</option>
-                                <option value="mobile">Mobile</option>
+                                <option value="mobile" selected>Mobile</option>
                                 <option value="pc">PC</option>
                                 <option value="controller">Controle</option>
                             </select>
                         </label>
 
-                        <div class="segmented" id="ranking-period-wrap" role="group" aria-label="Período">
-                            <button type="button" class="seg-btn active" data-period="current">Atual</button>
-                            <button type="button" class="seg-btn" data-period="alltime">All Time</button>
-                        </div>
 
                         <button type="button" id="filters-toggle" class="filters-btn" aria-expanded="false" aria-controls="filters-panel">
                             <i class="ri-filter-3-line" aria-hidden="true"></i>
@@ -206,9 +201,9 @@
                         <div class="filter-item">
                             <label for="status-filter">Status</label>
                             <select id="status-filter">
-                                <option value="active" selected>Ativos</option>
-                                <option value="inactive">Inativos</option>
-                                <option value="todos">Todos</option>
+                                <option value="active">Ativos</option>
+                                <option value="inactive">Aposentados</option>
+                                <option value="todos" selected>Todos</option>
                             </select>
                         </div>
 
@@ -229,12 +224,7 @@
             <option value="Sumo">Sumo</option>
             <option value="Survival Games">Survival Games</option>
                 </select>
-                <select id="ranking-period-filter" class="sr-only" tabindex="-1" aria-hidden="true">
-                    <option value="current" selected>Atual</option>
-                    <option value="alltime">All Time</option>
-                </select>
 
-                <div id="alltime-status" class="alltime-status" hidden></div>
 
             </div>
 

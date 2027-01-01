@@ -62,12 +62,12 @@ const auth =
 
 let players = [];
 let playersRaw = [];            // todos os registros (sem filtro de dispositivo)
-let filtroDispositivo = "todos"; // todos, mobile, pc ou controller
+let filtroDispositivo = "mobile"; // mobile (padrão), pc ou controller
 
 let filtroBusca = "";
 
 let filtroCargo = "todos";
-let filtroStatus = "active"; // padrão: somente jogadores ativos
+let filtroStatus = "todos"; // padrão: ativos e aposentados
 
 let filtroModo = "overall";
 
@@ -116,6 +116,8 @@ const MODOS = [
 ========================================= */
 
 const ORDEM_TIER = {
+
+    __proto__: null,
 
     splus: 1,
     s: 2,
@@ -349,6 +351,28 @@ onAuthStateChanged(
 
 
 /* =========================================
+   SEGURANÇA — dados do banco nunca viram HTML
+========================================= */
+
+// Para texto e atributos entre aspas dentro de innerHTML.
+function bmcEsc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+// encodeURIComponent lança erro com meio par Unicode; troca só esse trecho por U+FFFD.
+function bmcEncodeNick(nome) {
+    return encodeURIComponent(String(nome).replace(/\p{Surrogate}/gu, "\uFFFD"));
+}
+
+// Substitui o antigo onerror embutido: tenta o avatar reserva uma única vez.
+function bmcAvatarFallback(img, nome, size) {
+    img?.addEventListener("error", () => {
+        img.src = `https://minotar.net/avatar/${bmcEncodeNick(nome)}/${size}`;
+    }, { once: true });
+}
+
+
+/* =========================================
    AVATAR
 ========================================= */
 
@@ -370,7 +394,7 @@ function getPlayerAvatar(
     }
 
 
-    return `https://tabavatars.net/avatar/?username=${encodeURIComponent(
+    return `https://tabavatars.net/avatar/?username=${bmcEncodeNick(
         player.nome || ""
     )}&platform=bedrock&size=${size}&type=helm`;
 
@@ -383,6 +407,7 @@ function getPlayerAvatar(
    Também aceita os nomes antigos (S+, A-...) e os novos (HT1, LT5...) para não quebrar dados antigos.
 ========================================= */
 const BMC_TIER_NAMES = {
+    __proto__: null,
     splus: "HT1", s: "MT1", sminus: "LT1",
     aplus: "HT2", a: "MT2", aminus: "LT2",
     bplus: "HT3", b: "MT3", bminus: "LT3",
@@ -390,7 +415,7 @@ const BMC_TIER_NAMES = {
     dplus: "HT5", d: "MT5", dminus: "LT5"
 };
 const BMC_TIER_ALIASES = (() => {
-    const aliases = {};
+    const aliases = Object.create(null);
     Object.entries(BMC_TIER_NAMES).forEach(([key, name]) => { aliases[name.toLowerCase()] = key; });
     [["s+", "splus"], ["s-", "sminus"], ["a+", "aplus"], ["a-", "aminus"], ["b+", "bplus"], ["b-", "bminus"],
      ["c+", "cplus"], ["c-", "cminus"], ["d+", "dplus"], ["d-", "dminus"]].forEach(([alias, key]) => { aliases[alias] = key; });
@@ -446,6 +471,7 @@ function getPoints(tier) {
 
     const map = {
 
+        __proto__: null,
         splus: 1000,
         s: 900,
         sminus: 800,
@@ -743,7 +769,7 @@ function calcularPosicoesPorTier(
     modo
 ) {
 
-    const grupos = {};
+    const grupos = Object.create(null);
 
 
     /*
@@ -1129,6 +1155,7 @@ function calcularPosicoesOverall(lista) {
 
 const CARGOS_HIERARQUIA = ["owner", "admin", "mod", "tester", "famous", "media", "helper", "vip"];
 const NOMES_CARGOS = {
+    __proto__: null,
     owner: "Dono", admin: "Adm", mod: "Moderador", moderador: "Moderador",
     tester: "Tester", famous: "Famoso", famoso: "Famoso", media: "Média",
     "média": "Média", helper: "Ajudante", ajudante: "Ajudante", vip: "VIP",
@@ -1165,6 +1192,23 @@ function getStatus(player) {
     return "active";
 }
 
+// Aposentadoria é por modo. No Overall, só conta como aposentado quem saiu de todos os seus modos.
+function bmcModosAposentados(nome) {
+    const chave = normalizarNick(nome);
+    const modos = new Map();
+    playersRaw.forEach(p => {
+        if (!p.tier || !MODOS.includes(p.modo) || normalizarNick(p.nome) !== chave) return;
+        modos.set(p.modo, modos.get(p.modo) || getStatus(p) === "inactive");
+    });
+    return modos;
+}
+
+function bmcEstaAposentado(nome, modo) {
+    const modos = bmcModosAposentados(nome);
+    if (modo !== "overall") return modos.get(modo) === true;
+    return modos.size > 0 && [...modos.values()].every(Boolean);
+}
+
 function formatDiscordTag(tag) {
     return NOMES_CARGOS[String(tag || "").toLowerCase()] || String(tag || "");
 }
@@ -1175,7 +1219,7 @@ function getDiscordTagClass(tag) {
 
 function getDiscordTagHTML(player, todos = false) {
     const cargos = todos ? getPlayerCargos(player) : [getCargoPrincipal(player)].filter(Boolean);
-    return cargos.map(tag => `<span class="leaderboard-discord-tag ${getDiscordTagClass(tag)}">${formatDiscordTag(tag)}</span>`).join("");
+    return cargos.map(tag => `<span class="leaderboard-discord-tag ${getDiscordTagClass(tag)}">${bmcEsc(formatDiscordTag(tag))}</span>`).join("");
 }
 
 function garantirEstilosTags() {
@@ -1207,8 +1251,8 @@ function garantirEstilosTags() {
             background:rgba(34,197,94,.12);
         }
         .leaderboard-status.inactive {
-            color:#9ca3af;
-            background:rgba(156,163,175,.12);
+            color:#c99a78;
+            background:rgba(201,154,120,.14);
         }
         .leaderboard-discord-tag {
             color:#d1d5db;
@@ -1225,7 +1269,6 @@ function garantirEstilosTags() {
         .leaderboard-discord-tag.tag-member { color:#9ca3af; background:rgba(156,163,175,.12); }
         .leaderboard-discord-tag.tag-helper { color:#22c55e; background:rgba(34,197,94,.12); }
         .leaderboard-discord-tag.tag-vip { color:#facc15; background:rgba(250,204,21,.12); }
-        .ranking-card.player-inactive { opacity:.62; }
     `;
     document.head.appendChild(style);
 }
@@ -1412,7 +1455,7 @@ function calcularRanking(
        RANKING GLOBAL
     ===================================== */
 
-    const mapa = {};
+    const mapa = Object.create(null);
 
 
     lista.forEach(
@@ -1549,7 +1592,7 @@ function calcularRanking(
 
     // Posição real em cada modo: ordena por tier e desempate da tier,
     // depois numera a lista inteira (não reinicia em #1 a cada tier).
-    const posicoesPorModo = {};
+    const posicoesPorModo = Object.create(null);
     MODOS.forEach(modo => {
         const grupoModo = ranking
             .filter(player => player.modoTiers?.[modo])
@@ -1737,10 +1780,15 @@ function aplicarFiltros() {
         filtrados = filtrados.filter(player => getPlayerCargos(player).includes(filtroCargo));
     }
 
+    // Status conforme a aba: no modo, o registro daquele modo; no Overall, todos os modos.
+    // Em cópias: o registro original precisa manter o status de cada modo.
+    filtrados = filtrados.map(player => {
+        const aposentado = bmcEstaAposentado(player.nome, filtroModo);
+        return { ...player, status: aposentado ? "inactive" : "active", ativo: aposentado ? false : undefined };
+    });
+
     if (filtroStatus !== "todos") {
-        // O status é do jogador: se qualquer registro dele estiver inativo, ele é inativo.
-        const nicksInativos = new Set(players.filter(p => getStatus(p) === "inactive").map(p => normalizarNick(p.nome)));
-        filtrados = filtrados.filter(player => (nicksInativos.has(normalizarNick(player.nome)) ? "inactive" : "active") === filtroStatus);
+        filtrados = filtrados.filter(player => getStatus(player) === filtroStatus);
     }
 
 
@@ -1853,7 +1901,7 @@ function renderTop3(
             container.innerHTML += `
 
                 <div
-                    class="top-card place-${index + 1}${getStatus(player) === "inactive" ? " player-inactive" : ""}"
+                    class="top-card place-${index + 1}"
                 >
 
                     <div class="top-medal">
@@ -1864,22 +1912,16 @@ function renderTop3(
 
 
                     <img loading="lazy" decoding="async"
-                        src="${avatar}"
+                        src="${bmcEsc(avatar)}"
                         class="top-avatar"
-                        alt="${player.nome}"
+                        alt="${bmcEsc(player.nome)}"
 
-                        onerror="
-                            this.onerror=null;
-                            this.src='https://minotar.net/avatar/${encodeURIComponent(
-                                player.nome
-                            )}/120';
-                        "
                     >
 
 
                     <h2>
 
-                        ${player.nome}
+                        ${bmcEsc(player.nome)}
 
                     </h2>
 
@@ -1900,6 +1942,9 @@ function renderTop3(
 
         }
     );
+
+    // Depois do laço: "innerHTML +=" recria os cartões e perderia listeners anteriores.
+    container.querySelectorAll("img.top-avatar").forEach((img, i) => bmcAvatarFallback(img, top3[i].nome, 120));
 
 }
 
@@ -1948,10 +1993,7 @@ function renderRankingList(
 
 
             card.className =
-                `ranking-card rank-${position}` +
-                (getStatus(player) === "inactive"
-                    ? " player-inactive"
-                    : "");
+                `ranking-card rank-${position}`;
 
 
             card.style.cursor =
@@ -2015,7 +2057,7 @@ function renderRankingList(
                     ? "Editar posição no Overall"
                     : "Editar posição dentro da tier"
             }"
-            aria-label="Editar posição de ${player.nome}"
+            aria-label="Editar posição de ${bmcEsc(player.nome)}"
         >
             <i class="ri-pencil-line"></i>
         </button>
@@ -2059,16 +2101,10 @@ function renderRankingList(
 
 
                 <img loading="lazy" decoding="async"
-                    src="${avatar}"
+                    src="${bmcEsc(avatar)}"
                     class="ranking-avatar"
-                    alt="${player.nome}"
+                    alt="${bmcEsc(player.nome)}"
 
-                    onerror="
-                        this.onerror=null;
-                        this.src='https://minotar.net/avatar/${encodeURIComponent(
-                            player.nome
-                        )}/100';
-                    "
                 >
 
 
@@ -2076,14 +2112,14 @@ function renderRankingList(
 
                     <div class="ranking-name">
 
-                        ${player.nome}
+                        ${bmcEsc(player.nome)}
 
                     </div>
 
 
                     <div class="leaderboard-player-meta">
                         <span class="leaderboard-status ${getStatus(player)}">
-                            ● ${getStatus(player) === "inactive" ? "Inativo" : "Ativo"}
+                            ● ${getStatus(player) === "inactive" ? "Aposentado" : "Ativo"}
                         </span>
                         ${getDiscordTagHTML(player)}
                     </div>
@@ -2096,9 +2132,9 @@ function renderRankingList(
 
                                 ? `${player.modos.size} modos`
 
-                                : `${formatTier(
+                                : `${bmcEsc(formatTier(
                                     player.tier
-                                )}`
+                                ))}`
 
                         }
 
@@ -2110,16 +2146,16 @@ function renderRankingList(
                 <div
                     class="
                         ranking-tier
-                        tier-${normalizarTier(
+                        tier-${bmcEsc(normalizarTier(
                             filtroModo === "overall" ? player.tierMedia : player.tier
-                        )}
+                        ))}
                     "
                     title="${filtroModo === "overall" ? "Tier média dos modos" : "Tier do modo"}"
                 >
 
-                    ${formatTier(
+                    ${bmcEsc(formatTier(
                         filtroModo === "overall" ? player.tierMedia : player.tier
-                    )}
+                    ))}
 
                 </div>
 
@@ -2138,11 +2174,13 @@ function renderRankingList(
 
 
                 ${podeEditarTudo && bmcRankingPeriod !== "alltime"
-                    ? `<button type="button" class="player-edit-btn" aria-label="Editar jogador"><i class="ri-edit-2-line"></i> Editar</button>`
+                    ? `<button type="button" class="player-edit-btn" title="Editar jogador" aria-label="Editar jogador"><i class="ri-pencil-line"></i></button>`
                     : editarHTML}
 
             `;
 
+
+            bmcAvatarFallback(card.querySelector("img.ranking-avatar"), player.nome, 100);
 
             /*
                =================================
@@ -2263,7 +2301,7 @@ async function editarPosicaoOverall(id) {
        a pontuação real de todos.
     */
 
-    const mapa = {};
+    const mapa = Object.create(null);
 
 
     players.forEach(p => {
@@ -3324,7 +3362,7 @@ function prepararFiltrosExtras() {
     if (statusSelect) {
         statusSelect.value = filtroStatus;
         statusSelect.addEventListener("change", () => {
-            filtroStatus = statusSelect.value || "active";
+            filtroStatus = statusSelect.value || "todos";
             aplicarFiltros();
         });
     }
@@ -3362,7 +3400,8 @@ function atualizarStatusStats() {
         const chave = normalizarNick(p.nome);
         const inativo = getStatus(p) === "inactive";
 
-        jogadores.set(chave, (jogadores.get(chave) || false) || inativo);
+        // Só entra na contagem de aposentados quem saiu de todos os modos.
+        jogadores.set(chave, jogadores.has(chave) ? jogadores.get(chave) && inativo : inativo);
 
     });
 
@@ -3499,11 +3538,11 @@ function abrirPlayerModal(
                             class="player-mode-row"
                         >
 
-                            <span class="mode-name">${modo}</span>
+                            <span class="mode-name">${bmcEsc(modo)}${bmcModosAposentados(player.nome).get(modo) ? ' <span class="leaderboard-status inactive">Aposentado</span>' : ""}</span>
 
 
                             <div class="player-mode-tier-group">
-                                <span class="player-tier tier-${normalizarTier(tier)}">${formatTier(tier)}${player.modoPosicoes?.[modo] ? ` #${player.modoPosicoes[modo]}` : (filtroModo === modo && player.posicaoTier ? ` #${player.posicaoTier}` : "")}</span>
+                                <span class="player-tier tier-${bmcEsc(normalizarTier(tier))}">${bmcEsc(formatTier(tier))}${player.modoPosicoes?.[modo] ? ` #${bmcEsc(player.modoPosicoes[modo])}` : (filtroModo === modo && player.posicaoTier ? ` #${bmcEsc(player.posicaoTier)}` : "")}</span>
                             </div>
 
                         </div>
@@ -3557,14 +3596,14 @@ function abrirPlayerModal(
 
                 <span>
 
-                    Posição no modo ${filtroModo}
+                    Posição no modo ${bmcEsc(filtroModo)}
 
                 </span>
 
 
                 <strong>
 
-                    #${player.posicaoModo}
+                    #${bmcEsc(player.posicaoModo)}
 
                 </strong>
 
@@ -3611,7 +3650,7 @@ function abrirPlayerModal(
             normalizarNick(t.championNick) === normalizarNick(player.nome);
     }).length;
     const posicaoGeralHTML = filtroModo === "overall" && player.posicaoOverall
-        ? `<div class="modal-tier-position"><span>Posição no Overall</span><strong>#${player.posicaoOverall}</strong></div>`
+        ? `<div class="modal-tier-position"><span>Posição no Overall</span><strong>#${bmcEsc(player.posicaoOverall)}</strong></div>`
         : "";
 
     /*
@@ -3626,18 +3665,12 @@ function abrirPlayerModal(
 
             <img loading="lazy" decoding="async"
 
-                src="${avatar}"
+                src="${bmcEsc(avatar)}"
 
                 class="modal-player-avatar"
 
-                alt="${player.nome}"
+                alt="${bmcEsc(player.nome)}"
 
-                onerror="
-                    this.onerror=null;
-                    this.src='https://minotar.net/avatar/${encodeURIComponent(
-                        player.nome
-                    )}/150';
-                "
 
             >
 
@@ -3648,14 +3681,14 @@ function abrirPlayerModal(
 
                 <h2>
 
-                    ${player.nome}
+                    ${bmcEsc(player.nome)}
 
                 </h2>
 
 
                 <div class="leaderboard-player-meta">
                     <span class="leaderboard-status ${getStatus(player)}">
-                        ● ${getStatus(player) === "inactive" ? "Inativo" : "Ativo"}
+                        ● ${getStatus(player) === "inactive" ? "Aposentado" : "Ativo"}
                     </span>
                     ${getDiscordTagHTML(player, true)}
                 </div>
@@ -3667,7 +3700,7 @@ function abrirPlayerModal(
 
         <div class="modal-player-score modal-player-average-tier">
             <span>Tier Overall</span>
-            <strong class="ranking-tier tier-${normalizarTier(tierMedia)}">${tierMedia ? formatTier(tierMedia) : "Sem tier"}</strong>
+            <strong class="ranking-tier tier-${bmcEsc(normalizarTier(tierMedia))}">${tierMedia ? bmcEsc(formatTier(tierMedia)) : "Sem tier"}</strong>
             <small>Média de ${totalModosComTier} ${totalModosComTier === 1 ? "modo" : "modos"} com tier</small>
         </div>
 
@@ -3708,6 +3741,8 @@ function abrirPlayerModal(
 
     `;
 
+
+    bmcAvatarFallback(body.querySelector("img.modal-player-avatar"), player.nome, 150);
 
     modal.classList.add(
         "active"
@@ -4065,17 +4100,6 @@ onSnapshot(collection(db, "bmcTournaments"), snapshot => {
     }
 }, error => console.error("Erro ao carregar histórico de torneios:", error));
 
-// ALL TIME: listas históricas publicadas pelo bot. Exige leitura pública em bmcAllTimeRankings nas regras do Firestore.
-onSnapshot(collection(db, "bmcAllTimeRankings"), snapshot => {
-    bmcAllTimeDocs = {};
-    snapshot.docs.forEach(item => { bmcAllTimeDocs[item.id] = item.data() || {}; });
-    bmcAllTimeReady = true;
-    if (bmcRankingType === "tiers" && rankingPeriodFilter?.value === "alltime") aplicarFiltros();
-}, error => {
-    console.error("Erro ao carregar ALL TIME (verifique as regras de leitura de bmcAllTimeRankings):", error);
-    bmcAllTimeReady = true;
-    if (bmcRankingType === "tiers" && rankingPeriodFilter?.value === "alltime") aplicarFiltros();
-});
 
 /* Estilos auxiliares (aviso do ALL TIME) */
 const bmcNoticeStyle = document.createElement("style");
@@ -4102,8 +4126,8 @@ document.addEventListener("keydown", event => {
 if (rankingPeriodFilter) rankingPeriodFilter.value = "current";
 if (rankingPeriodWrap) rankingPeriodWrap.hidden = false;
 const statusFilterInicial = document.getElementById("status-filter");
-if (statusFilterInicial) statusFilterInicial.value = "active";
-filtroStatus = "active";
+if (statusFilterInicial) statusFilterInicial.value = "todos";
+filtroStatus = "todos";
 
 
 /* =========================================
@@ -4171,7 +4195,7 @@ filtroStatus = "active";
         const status = document.getElementById("status-filter");
         const cargo = document.getElementById("cargo-filter");
         let active = 0;
-        if (status && status.value !== "active") active++;
+        if (status && status.value !== "todos") active++;
         if (cargo && cargo.value !== "todos") active++;
         if (count) { count.textContent = active; count.hidden = active === 0; }
         if (toggle) toggle.classList.toggle("has-filters", active > 0);
@@ -4190,7 +4214,7 @@ filtroStatus = "active";
         clear.addEventListener("click", () => {
             const status = document.getElementById("status-filter");
             const cargo = document.getElementById("cargo-filter");
-            if (status) { status.value = "active"; status.dispatchEvent(new Event("change")); }
+            if (status) { status.value = "todos"; status.dispatchEvent(new Event("change")); }
             if (cargo) { cargo.value = "todos"; cargo.dispatchEvent(new Event("change")); }
             updateFiltersState();
         });

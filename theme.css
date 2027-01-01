@@ -665,7 +665,6 @@ header.navbar nav a.active {
     color: var(--accent) !important;
     text-shadow: 2px 2px 0 rgba(0, 0, 0, .4);
 }
-.player-inactive { opacity: .6; }
 .no-players, .alltime-status { font-family: var(--font-body); color: var(--text-dim); text-align: center; padding: 24px 12px; }
 
 
@@ -741,7 +740,7 @@ body .leaderboard-discord-tag {
     clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
 }
 body .leaderboard-status.active   { --c1: #50be75; --c2: #338952; --cb: #164428; --ct: #0a2013; }
-body .leaderboard-status.inactive { --c1: #8d96a7; --c2: #687283; --cb: #343b48; }
+body .leaderboard-status.inactive { --c1: #c9a084; --c2: #a67c60; --cb: #594030; --ct: #24160d; }
 body .leaderboard-discord-tag.tag-owner   { --c1: #e3c869; --c2: #c09736; --cb: #664a14; --ct: #241907; }
 body .leaderboard-discord-tag.tag-admin   { --c1: #e78383; --c2: #ba4951; --cb: #5f1e24; }
 body .leaderboard-discord-tag.tag-mod     { --c1: #b996eb; --c2: #8e5fcc; --cb: #473070; }
@@ -1162,7 +1161,7 @@ body.is-loading { overflow: hidden; }
 /* o selo de Tier precisa conter a própria camada de cor (senão ela cobre o perfil) */
 .ranking-tier, .player-tier, .bmc-tier-badge { position: relative !important; }
 
-.player-edit-btn { font-family: var(--font-pixel); font-size: 12px; padding: 6px 10px; background: var(--panel-2); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer; grid-column: 1 / -1; justify-self: end; }
+.player-edit-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; background: var(--panel-2); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer; grid-column: 1 / -1; justify-self: end; }
 .bmc-editor { width: min(94vw, 460px); max-height: 90vh; overflow: auto; padding: 18px; background: var(--panel); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); }
 .bmc-editor::backdrop { background: rgba(4, 10, 22, .7); }
 .bmc-editor form, .bmc-editor label { display: flex; flex-direction: column; gap: 6px; }
@@ -1171,6 +1170,7 @@ body.is-loading { overflow: hidden; }
 .bmc-editor .bmc-check { flex-direction: row; align-items: center; }
 .bmc-mode { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 6px; }
 .bmc-mode strong { grid-column: 1 / -1; }
+.bmc-mode .bmc-retired { grid-column: 1 / -1; font-size: 13px; }
 .bmc-editor input:not([type=checkbox]), .bmc-editor select, .bmc-editor button, .perfil input, .perfil button { min-height: 42px; min-width: 0; box-sizing: border-box; padding: 0 10px; font-size: 15px; background: var(--panel-2); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); }
 .bmc-editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .bmc-editor button.principal, .perfil #conectar, .perfil #salvar { background: var(--accent); color: var(--accent-ink); }
@@ -1192,3 +1192,4 @@ html body .player-mode-row { display: flex !important; align-items: center; just
 html body .player-mode-row .player-mode-tier-group { margin: 0 0 0 auto; align-self: center; }
 html body .player-mode-row .player-tier.player-tier { inset: auto !important; transform: none !important; margin: 0 !important; }
 html body .ranking-tier.ranking-tier, html body .player-tier.player-tier.player-tier { color: #fff !important; -webkit-text-fill-color: #fff; text-shadow: var(--px) 0 0 rgba(0, 0, 0, .17) !important; }
+@media (max-width: 420px) { body .stat-card span { font-size: 10px !important; letter-spacing: 0 !important; } }

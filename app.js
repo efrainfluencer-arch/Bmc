@@ -586,7 +586,7 @@ async function sincronizarDadosDoPlayer(nome, dados){
 
 function formatDiscordTag(tag){
     const cargo = CARGOS.find(c => c.value === String(tag).toLowerCase());
-    const legados = { member: "Member", famous: "Famoso", media: "Média", mod: "Moderador", admin: "Adm", owner: "Dono" };
+    const legados = { __proto__: null, member: "Member", famous: "Famoso", media: "Média", mod: "Moderador", admin: "Adm", owner: "Dono" };
     return cargo?.label || legados[tag] || tag;
 }
 
@@ -631,8 +631,8 @@ function garantirEstilosMetaStaff(){
         }
 
         .player-status.inactive {
-            color:#9ca3af;
-            background:rgba(156,163,175,.12);
+            color:#c99a78;
+            background:rgba(201,154,120,.14);
         }
 
         .player-discord-tag {
@@ -714,10 +714,9 @@ function renderPlayers(lista){
         // AVATAR
         // =====================================
       
-        const nomeSeguro = escaparHTML(player.nome);
-        const avatar = player.avatarUrl || `https://tabavatars.net/avatar/?username=${encodeURIComponent(player.nome)}&platform=bedrock&size=150&type=helm`;
+        // encodeURIComponent lança erro com meio par Unicode; troca só esse trecho por U+FFFD.
+        const avatar = player.avatarUrl || `https://tabavatars.net/avatar/?username=${encodeURIComponent(String(player.nome).replace(/\p{Surrogate}/gu, "\uFFFD"))}&platform=bedrock&size=150&type=helm`;
         const cargos = normalizarCargos(player);
-        const tagsHTML = cargos.map(c => `<span class="player-discord-tag tag-${escaparHTML(c)}">${escaparHTML(formatDiscordTag(c))}</span>`).join("");
 
 
         // =====================================
@@ -745,13 +744,7 @@ function renderPlayers(lista){
 
             <div class="player-header">
 
-                <span
-                    class="player-tier tier-${player.tier}"
-                >
-
-                    ${escaparHTML(formatTier(player.tier))}
-
-                </span>
+                <span class="player-tier"></span>
 
 
                 <span class="device-icon">
@@ -765,32 +758,20 @@ function renderPlayers(lista){
 
             <div class="player-head">
 
-                <img
-                    src="${escaparHTML(avatar)}"
-                    alt="${nomeSeguro}"
-                >
+                <img>
 
             </div>
 
 
-            <h3 class="player-name">
-
-                ${nomeSeguro}
-
-            </h3>
+            <h3 class="player-name"></h3>
 
 
-            <p class="player-mode">
-
-                ${escaparHTML(player.modo)}
-
-            </p>
+            <p class="player-mode"></p>
 
             <div class="player-meta-tags">
                 <span class="player-status ${player.status === "inactive" ? "inactive" : "active"}">
-                    ${player.status === "inactive" ? "● Inativo" : "● Ativo"}
+                    ${player.status === "inactive" ? "● Aposentado" : "● Ativo"}
                 </span>
-${tagsHTML}
             </div>
 
 
@@ -798,7 +779,6 @@ ${tagsHTML}
 
                 <button
                     class="edit-btn"
-                    onclick="editarPlayer('${player.id}')"
                     title="Editar"
                 >
 
@@ -809,7 +789,6 @@ ${tagsHTML}
 
                 <button
                     class="delete-btn"
-                    onclick="excluirPlayer('${player.id}')"
                     title="Excluir"
                 >
 
@@ -820,6 +799,34 @@ ${tagsHTML}
             </div>
 
         `;
+
+
+        // =====================================
+        // DADOS DO BANCO (nunca viram HTML)
+        // =====================================
+
+        const tierEl = card.querySelector(".player-tier");
+        tierEl.classList.add(`tier-${String(player.tier).replace(/[^\w+-]/g, "")}`);
+        tierEl.textContent = formatTier(player.tier);
+
+        const img = card.querySelector(".player-head img");
+        img.src = avatar;
+        img.alt = String(player.nome ?? "");
+
+        card.querySelector(".player-name").textContent = player.nome ?? "";
+        card.querySelector(".player-mode").textContent = player.modo ?? "";
+
+        const tags = card.querySelector(".player-meta-tags");
+        cargos.forEach(c => {
+            const tag = document.createElement("span");
+            tag.className = "player-discord-tag";
+            tag.classList.add(`tag-${c.replace(/[^\p{L}\p{N}_-]/gu, "")}`);
+            tag.textContent = formatDiscordTag(c);
+            tags.appendChild(tag);
+        });
+
+        card.querySelector(".edit-btn").addEventListener("click", () => window.editarPlayer(player.id));
+        card.querySelector(".delete-btn").addEventListener("click", () => window.excluirPlayer(player.id));
 
 
         container.appendChild(
@@ -1119,6 +1126,7 @@ function atualizarStats(players){
 // =========================================
 
 const BMC_TIER_NAMES = {
+    __proto__: null,
     splus: "HT1", s: "MT1", sminus: "LT1",
     aplus: "HT2", a: "MT2", aminus: "LT2",
     bplus: "HT3", b: "MT3", bminus: "LT3",
@@ -1142,7 +1150,7 @@ function formatTier(tier){
 
     }
 
-    const antigo = {"s+":"splus","s-":"sminus","a+":"aplus","a-":"aminus","b+":"bplus","b-":"bminus","c+":"cplus","c-":"cminus","d+":"dplus","d-":"dminus"}[value];
+    const antigo = {__proto__:null,"s+":"splus","s-":"sminus","a+":"aplus","a-":"aminus","b+":"bplus","b-":"bminus","c+":"cplus","c-":"cminus","d+":"dplus","d-":"dminus"}[value];
 
     if(antigo){
 
